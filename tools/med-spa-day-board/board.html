@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Med-spa multi-provider day board — offline</title>
+<style>
+  :root { --bg:#12161a; --card:#1a2228; --ink:#eef4f8; --muted:#8f9aa6; --ok:#3dd68c; --bad:#ff6b6b; --line:#2c3640; --accent:#c9a0ff; --hold:#e0b567; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  header, main, footer { max-width:1140px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.25rem; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:.9rem; margin-bottom:14px; }
+  .warn { background:#1a2430; border:1px solid #5a3a7a; color:#e8d8ff; padding:10px 12px; border-radius:8px; margin:12px 0; font-size:.9rem; }
+  .grid { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); margin-bottom:12px; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:.8rem; color:var(--muted); }
+  input, select, textarea, button { font:inherit; border-radius:8px; border:1px solid var(--line); background:#0d1115; color:var(--ink); padding:8px 10px; }
+  textarea { min-height:56px; resize:vertical; }
+  button { cursor:pointer; background:#25303a; }
+  button.primary { background:var(--accent); color:#140818; border-color:transparent; font-weight:600; }
+  button.danger { background:#4a1f1f; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin:10px 0; }
+  .stats { display:flex; gap:12px; flex-wrap:wrap; margin:8px 0 0; }
+  .stat { background:#0d1115; border:1px solid var(--line); border-radius:10px; padding:8px 12px; min-width:96px; }
+  .stat b { display:block; font-size:1.15rem; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .tiny { font-size:.8rem; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:.7rem; text-transform:uppercase; letter-spacing:.03em; }
+  .badge { font-size:.72rem; padding:2px 8px; border-radius:999px; border:1px solid var(--line); display:inline-block; }
+  .s-Queued { color:var(--muted); }
+  .s-CheckedIn { color:var(--accent); border-color:#6a4a9a; }
+  .s-InRoom { color:var(--hold); border-color:#8a6a2a; }
+  .s-Recovering { color:#9ec9ff; border-color:#3a5a8a; }
+  .s-Done { color:var(--ok); border-color:#2a6a4a; }
+  .s-Hold { color:#ff9f6b; border-color:#8a4a2a; }
+  .s-NoShow { color:var(--bad); border-color:#8a3a3a; }
+  tr.done td { opacity:.72; }
+  @media print {
+    body { background:#fff; color:#000; }
+    button, .warn, .noprint { display:none !important; }
+    .card, input, select, textarea { border-color:#ccc; background:#fff; color:#000; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Med-spa multi-provider day board</h1>
+  <p class="sub">Offline · local only · injectables / laser / facial chairs. Not EMR, not a medical device, not a payments tool.</p>
+  <div class="warn">Ops board only. Do <b>not</b> store card numbers, SSN, full charts, or clinical diagnoses. Consent/lot notes stay high-level. Not medical advice, not a treatment product, not “guaranteed results” marketing.</div>
+</header>
+<main>
+  <section class="card">
+    <div class="grid">
+      <label>Location / suite<input id="crew" placeholder="Suite B · front + 3 rooms"/></label>
+      <label>Floor lead<input id="lead" placeholder="Sam"/></label>
+      <label>Date<input id="day" type="date"/></label>
+      <label>Providers on<input id="water" placeholder="Dr. Lee · NP Kim · Esthetician Jo"/></label>
+    </div>
+    <div class="actions noprint">
+      <button class="primary" id="btnSaveMeta">Save day header</button>
+      <button id="btnDemo">Load demo day</button>
+      <button id="btnExport">Export CSV</button>
+      <button class="danger" id="btnClear">Clear all</button>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="card noprint">
+    <h2 style="margin:0 0 8px;font-size:1rem;">Add / edit appointment</h2>
+    <div class="grid">
+      <label># slot<input id="ord" type="number" min="1" value="1"/></label>
+      <label>Service
+        <select id="job">
+          <option>Consult</option>
+          <option>Injectables</option>
+          <option>Laser / IPL</option>
+          <option>Facial / peel</option>
+          <option>Body contour</option>
+          <option>Follow-up</option>
+          <option>Combo</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <label>Client (first)<input id="cust" placeholder="Pat"/></label>
+      <label>Phone<input id="phone" placeholder="262-555-0100"/></label>
+      <label>Provider / room<input id="area" placeholder="NP Kim · Room 2"/></label>
+      <label>Duration / window<input id="window" placeholder="10:00 · 45m"/></label>
+      <label>Prep / consent<input id="access" placeholder="Consent signed · photos OK"/></label>
+      <label>Product / lot note<input id="stain" placeholder="Lot on chart · no full chart here"/></label>
+      <label>Status
+        <select id="status">
+          <option>Queued</option>
+          <option>CheckedIn</option>
+          <option>InRoom</option>
+          <option>Recovering</option>
+          <option>Done</option>
+          <option>Hold</option>
+          <option>NoShow</option>
+        </select>
+      </label>
+      <label>Price note (optional)<input id="price" placeholder="Quoted package"/></label>
+    </div>
+    <label>Notes<textarea id="notes" placeholder="Avoid blood thinners talk done · ice pack · next FU…"/></textarea></label>
+    <div class="actions">
+      <button class="primary" id="btnAdd">Save appointment</button>
+      <button id="btnResetForm">Reset form</button>
+    </div>
+    <p class="tiny">Edits: click a row. Data stays in this browser (localStorage) only.</p>
+  </section>
+
+  <section class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Service</th><th>Client</th><th>Window</th><th>Provider/room</th><th>Status</th><th>Prep</th><th>Notes</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </section>
+</main>
+<footer class="tiny">Novus Loop sample · not a product listing · local demo only</footer>
+<script>
+const KEY='nl-med-spa-v1';
+let editId=null;
+const $ = id => document.getElementById(id);
+function load(){ try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}} }
+function save(d){ localStorage.setItem(KEY, JSON.stringify(d)); }
+function uid(){ return 's'+Math.random().toString(36).slice(2,9); }
+function meta(){ return {crew:$('crew').value, lead:$('lead').value, day:$('day').value, water:$('water').value}; }
+function setMeta(m){ if(!m)return; $('crew').value=m.crew||''; $('lead').value=m.lead||''; $('day').value=m.day||''; $('water').value=m.water||''; }
+function stops(d){ return (d.stops||[]).slice().sort((a,b)=>(a.ord||0)-(b.ord||0)); }
+function render(){
+  const d=load(); setMeta(d.meta);
+  const list=stops(d);
+  const counts={}; list.forEach(s=>{counts[s.status]=(counts[s.status]||0)+1});
+  $('stats').innerHTML = ['Queued','CheckedIn','InRoom','Recovering','Done','Hold','NoShow'].map(k=>`<div class="stat"><b>${counts[k]||0}</b>${k}</div>`).join('')
+    + `<div class="stat"><b>${list.length}</b>appts</div>`;
+  $('tbody').innerHTML = list.map(s=>`<tr class="${s.status==='Done'?'done':''}" data-id="${s.id}">
+    <td>${s.ord||''}</td><td>${esc(s.job)}</td><td>${esc(s.cust)}${s.phone?`<div class="tiny">${esc(s.phone)}</div>`:''}</td>
+    <td>${esc(s.window||'')}</td><td>${esc(s.area||'')}<div class="tiny">${esc(s.stain||'')}</div></td>
+    <td><span class="badge s-${s.status}">${s.status}</span></td>
+    <td>${esc(s.access||'')}</td>
+    <td>${esc(s.notes||'')}${s.price?`<div class="tiny">${esc(s.price)}</div>`:''}</td>
+  </tr>`).join('') || '<tr><td colspan="8" class="tiny">No appointments yet — load demo or add one.</td></tr>';
+  document.querySelectorAll('#tbody tr[data-id]').forEach(tr=>tr.onclick=()=>fill(tr.dataset.id));
+}
+function esc(t){ return String(t||'').replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function fill(id){
+  const s=stops(load()).find(x=>x.id===id); if(!s)return; editId=id;
+  $('ord').value=s.ord||1; $('job').value=s.job||'Consult'; $('cust').value=s.cust||'';
+  $('phone').value=s.phone||''; $('area').value=s.area||''; $('access').value=s.access||'';
+  $('stain').value=s.stain||''; $('window').value=s.window||''; $('status').value=s.status||'Queued';
+  $('price').value=s.price||''; $('notes').value=s.notes||'';
+}
+function formStop(){
+  return { id: editId||uid(), ord:+$('ord').value||1, job:$('job').value, cust:$('cust').value.trim(),
+    phone:$('phone').value.trim(), area:$('area').value.trim(), access:$('access').value.trim(),
+    stain:$('stain').value.trim(), window:$('window').value.trim(), status:$('status').value,
+    price:$('price').value.trim(), notes:$('notes').value.trim() };
+}
+function resetForm(){ editId=null; $('ord').value=(stops(load()).length+1); $('cust').value=''; $('phone').value=''; $('area').value=''; $('access').value=''; $('stain').value=''; $('window').value=''; $('price').value=''; $('notes').value=''; $('status').value='Queued'; $('job').selectedIndex=0; }
+$('btnSaveMeta').onclick=()=>{ const d=load(); d.meta=meta(); save(d); render(); };
+$('btnAdd').onclick=()=>{
+  const d=load(); d.meta=meta(); d.stops=d.stops||[];
+  const s=formStop(); const i=d.stops.findIndex(x=>x.id===s.id);
+  if(i>=0) d.stops[i]=s; else d.stops.push(s);
+  save(d); resetForm(); render();
+};
+$('btnResetForm').onclick=resetForm;
+$('btnClear').onclick=()=>{ if(confirm('Clear all local med-spa day data?')){ localStorage.removeItem(KEY); editId=null; render(); } };
+$('btnExport').onclick=()=>{
+  const list=stops(load());
+  const head=['ord','job','cust','phone','area','access','stain','window','status','price','notes'];
+  const rows=[head.join(',')].concat(list.map(s=>head.map(h=>`"${String(s[h]||'').replace(/"/g,'""')}"`).join(',')));
+  const blob=new Blob([rows.join('\n')],{type:'text/csv'}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='med-spa-day.csv'; a.click();
+};
+$('btnDemo').onclick=()=>{
+  const today=new Date(); const iso=today.toISOString().slice(0,10);
+  save({ meta:{ crew:'Suite B · 3 treatment rooms', lead:'Sam', day:iso, water:'Dr. Lee · NP Kim · Esthetician Jo' },
+    stops:[
+      {id:uid(),ord:1,job:'Consult',cust:'Pat',phone:'262-555-0142',area:'Dr. Lee · Room 1',access:'New client packet · photos OK',stain:'Goals only — no chart dump',window:'9:00 · 30m',status:'Done',price:'Consult fee',notes:'Booked injectables Thu'},
+      {id:uid(),ord:2,job:'Injectables',cust:'Morgan',phone:'262-555-0199',area:'NP Kim · Room 2',access:'Consent signed · ice ready',stain:'Lot on paper chart only',window:'9:45 · 45m',status:'InRoom',price:'Quoted units',notes:'No full clinical notes here'},
+      {id:uid(),ord:3,job:'Facial / peel',cust:'Chris',phone:'',area:'Jo · Room 3',access:'Patch test done',stain:'Product line on shelf card',window:'10:30 · 60m',status:'CheckedIn',price:'Series 3/6',notes:'Avoid sun talk'},
+      {id:uid(),ord:4,job:'Laser / IPL',cust:'Alex',phone:'262-555-0110',area:'Dr. Lee · Room 1',access:'Eye shields · skin type note',stain:'Device log separate',window:'11:45 · 40m',status:'Hold',price:'Quoted package',notes:'Wait late arrival'},
+      {id:uid(),ord:5,job:'Follow-up',cust:'Jamie',phone:'262-555-0177',area:'NP Kim · Room 2',access:'2-week check',stain:'—',window:'1:00 · 20m',status:'Queued',price:'Included',notes:'Photos compare · no diagnoses in board'}
+    ]});
+  editId=null; render();
+};
+if(!$('day').value){ const t=new Date(); $('day').value=t.toISOString().slice(0,10); }
+render();
+</script>
+</body>
+</html>

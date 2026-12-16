@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Pressure wash multi-stop day board — offline</title>
+<style>
+  :root { --bg:#12161a; --card:#1a2228; --ink:#eef4f8; --muted:#8f9aa6; --ok:#3dd68c; --bad:#ff6b6b; --line:#2c3640; --accent:#5ec8ff; --hold:#e0b567; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  header, main, footer { max-width:1140px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.25rem; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:.9rem; margin-bottom:14px; }
+  .warn { background:#1a2430; border:1px solid #3a5a7a; color:#cfe4ff; padding:10px 12px; border-radius:8px; margin:12px 0; font-size:.9rem; }
+  .grid { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); margin-bottom:12px; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:.8rem; color:var(--muted); }
+  input, select, textarea, button { font:inherit; border-radius:8px; border:1px solid var(--line); background:#0d1115; color:var(--ink); padding:8px 10px; }
+  textarea { min-height:56px; resize:vertical; }
+  button { cursor:pointer; background:#25303a; }
+  button.primary { background:var(--accent); color:#061018; border-color:transparent; font-weight:600; }
+  button.danger { background:#4a1f1f; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin:10px 0; }
+  .stats { display:flex; gap:12px; flex-wrap:wrap; margin:8px 0 0; }
+  .stat { background:#0d1115; border:1px solid var(--line); border-radius:10px; padding:8px 12px; min-width:96px; }
+  .stat b { display:block; font-size:1.15rem; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .tiny { font-size:.8rem; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:.7rem; text-transform:uppercase; letter-spacing:.03em; }
+  .badge { font-size:.72rem; padding:2px 8px; border-radius:999px; border:1px solid var(--line); display:inline-block; }
+  .s-Queued { color:var(--muted); }
+  .s-EnRoute { color:var(--accent); border-color:#3a6a9a; }
+  .s-OnSite { color:var(--hold); border-color:#8a6a2a; }
+  .s-DryTime { color:#9ec9ff; border-color:#3a5a8a; }
+  .s-Done { color:var(--ok); border-color:#2a6a4a; }
+  .s-Hold { color:#ff9f6b; border-color:#8a4a2a; }
+  .s-Callback { color:var(--bad); border-color:#8a3a3a; }
+  tr.done td { opacity:.72; }
+  @media print {
+    body { background:#fff; color:#000; }
+    button, .warn, .noprint { display:none !important; }
+    .card, input, select, textarea { border-color:#ccc; background:#fff; color:#000; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pressure wash multi-stop day board</h1>
+  <p class="sub">Offline · local only · exterior wash crews (driveway / siding / deck / fleet). Not a route SaaS, chem inventory ERP, or payments tool.</p>
+  <div class="warn">Ops board only. Do <b>not</b> store card numbers or SSN. Gate codes temporary — wipe after the day. Not soft-wash chemistry training, EPA cert cosplay, or “guaranteed no etch” claims.</div>
+</header>
+<main>
+  <section class="card">
+    <div class="grid">
+      <label>Crew / rig<input id="crew" placeholder="Rig 2 · 4k PSI · soft-wash tank"/></label>
+      <label>Lead<input id="lead" placeholder="Dana"/></label>
+      <label>Date<input id="day" type="date"/></label>
+      <label>Water / fill plan<input id="water" placeholder="Hydrant OK · fill @ yard 2×"/></label>
+    </div>
+    <div class="actions noprint">
+      <button class="primary" id="btnSaveMeta">Save day header</button>
+      <button id="btnDemo">Load demo day</button>
+      <button id="btnExport">Export CSV</button>
+      <button class="danger" id="btnClear">Clear all</button>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="card noprint">
+    <h2 style="margin:0 0 8px;font-size:1rem;">Add / edit stop</h2>
+    <div class="grid">
+      <label># stop<input id="ord" type="number" min="1" value="1"/></label>
+      <label>Surface / job
+        <select id="job">
+          <option>Driveway / concrete</option>
+          <option>House siding / soft wash</option>
+          <option>Deck / patio</option>
+          <option>Roof soft wash</option>
+          <option>Fleet / equipment</option>
+          <option>Fence / walk</option>
+          <option>Combo exterior</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <label>Customer (first)<input id="cust" placeholder="Pat"/></label>
+      <label>Phone<input id="phone" placeholder="262-555-0100"/></label>
+      <label>Area / surface note<input id="area" placeholder="N side · oil spots driveway"/></label>
+      <label>Access / plants / cars<input id="access" placeholder="Move cars · cover AC · dog inside"/></label>
+      <label>Chem / tip note<input id="chem" placeholder="Soft wash mix · 25° tip · rinse only"/></label>
+      <label>Window<input id="window" placeholder="9–11 · shade side first"/></label>
+      <label>Status
+        <select id="status">
+          <option>Queued</option>
+          <option>EnRoute</option>
+          <option>OnSite</option>
+          <option>DryTime</option>
+          <option>Done</option>
+          <option>Hold</option>
+          <option>Callback</option>
+        </select>
+      </label>
+      <label>Price note (optional)<input id="price" placeholder="Quoted · oil-spot add TBD"/></label>
+    </div>
+    <label>Notes<textarea id="notes" placeholder="Wind SW · protect flower beds · rinse walk last…"></textarea></label>
+    <div class="actions">
+      <button class="primary" id="btnAdd">Save stop</button>
+      <button id="btnResetForm">Reset form</button>
+    </div>
+    <p class="tiny">Edits: click a row. Data stays in this browser (localStorage) only.</p>
+  </section>
+
+  <section class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Job</th><th>Customer</th><th>Window</th><th>Chem/tip</th><th>Status</th><th>Access</th><th>Notes</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </section>
+</main>
+<footer class="tiny">Novus Loop sample · not a product listing · local demo only</footer>
+<script>
+const KEY='nl-pressure-wash-v1';
+let editId=null;
+const $ = id => document.getElementById(id);
+function load(){ try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}} }
+function save(d){ localStorage.setItem(KEY, JSON.stringify(d)); }
+function uid(){ return 's'+Math.random().toString(36).slice(2,9); }
+function meta(){ return {crew:$('crew').value, lead:$('lead').value, day:$('day').value, water:$('water').value}; }
+function setMeta(m){ if(!m)return; $('crew').value=m.crew||''; $('lead').value=m.lead||''; $('day').value=m.day||''; $('water').value=m.water||''; }
+function stops(d){ return (d.stops||[]).slice().sort((a,b)=>(a.ord||0)-(b.ord||0)); }
+function render(){
+  const d=load(); setMeta(d.meta);
+  const list=stops(d);
+  const counts={}; list.forEach(s=>{counts[s.status]=(counts[s.status]||0)+1});
+  $('stats').innerHTML = ['Queued','EnRoute','OnSite','DryTime','Done','Hold','Callback'].map(k=>`<div class="stat"><b>${counts[k]||0}</b>${k}</div>`).join('')
+    + `<div class="stat"><b>${list.length}</b>stops</div>`;
+  $('tbody').innerHTML = list.map(s=>`<tr class="${s.status==='Done'?'done':''}" data-id="${s.id}">
+    <td>${s.ord||''}</td><td>${esc(s.job)}</td><td>${esc(s.cust)}${s.phone?`<div class="tiny">${esc(s.phone)}</div>`:''}<div class="tiny">${esc(s.area||'')}</div></td>
+    <td>${esc(s.window||'')}</td><td>${esc(s.chem||'')}</td>
+    <td><span class="badge s-${s.status}">${s.status}</span></td>
+    <td>${esc(s.access||'')}</td>
+    <td>${esc(s.notes||'')}${s.price?`<div class="tiny">${esc(s.price)}</div>`:''}</td>
+  </tr>`).join('') || '<tr><td colspan="8" class="tiny">No stops yet — load demo or add one.</td></tr>';
+  document.querySelectorAll('#tbody tr[data-id]').forEach(tr=>tr.onclick=()=>fill(tr.dataset.id));
+}
+function esc(t){ return String(t||'').replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function fill(id){
+  const s=stops(load()).find(x=>x.id===id); if(!s)return; editId=id;
+  $('ord').value=s.ord||1; $('job').value=s.job||'Driveway / concrete'; $('cust').value=s.cust||'';
+  $('phone').value=s.phone||''; $('area').value=s.area||''; $('access').value=s.access||'';
+  $('chem').value=s.chem||''; $('window').value=s.window||''; $('status').value=s.status||'Queued';
+  $('price').value=s.price||''; $('notes').value=s.notes||'';
+}
+function formStop(){
+  return { id: editId||uid(), ord:+$('ord').value||1, job:$('job').value, cust:$('cust').value.trim(),
+    phone:$('phone').value.trim(), area:$('area').value.trim(), access:$('access').value.trim(),
+    chem:$('chem').value.trim(), window:$('window').value.trim(), status:$('status').value,
+    price:$('price').value.trim(), notes:$('notes').value.trim() };
+}
+function resetForm(){ editId=null; $('ord').value=(stops(load()).length+1); $('cust').value=''; $('phone').value=''; $('area').value=''; $('access').value=''; $('chem').value=''; $('window').value=''; $('price').value=''; $('notes').value=''; $('status').value='Queued'; $('job').selectedIndex=0; }
+$('btnSaveMeta').onclick=()=>{ const d=load(); d.meta=meta(); save(d); render(); };
+$('btnAdd').onclick=()=>{
+  const d=load(); d.meta=meta(); d.stops=d.stops||[];
+  const s=formStop(); const i=d.stops.findIndex(x=>x.id===s.id);
+  if(i>=0) d.stops[i]=s; else d.stops.push(s);
+  save(d); resetForm(); render();
+};
+$('btnResetForm').onclick=resetForm;
+$('btnClear').onclick=()=>{ if(confirm('Clear all local pressure-wash day data?')){ localStorage.removeItem(KEY); editId=null; render(); } };
+$('btnExport').onclick=()=>{
+  const list=stops(load());
+  const head=['ord','job','cust','phone','area','access','chem','window','status','price','notes'];
+  const rows=[head.join(',')].concat(list.map(s=>head.map(h=>`"${String(s[h]||'').replace(/"/g,'""')}"`).join(',')));
+  const blob=new Blob([rows.join('\n')],{type:'text/csv'}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='pressure-wash-day.csv'; a.click();
+};
+$('btnDemo').onclick=()=>{
+  const today=new Date(); const iso=today.toISOString().slice(0,10);
+  save({ meta:{ crew:'Rig 2 · 4k PSI + soft-wash', lead:'Dana', day:iso, water:'Yard fill AM · mid-route hydrant OK' },
+    stops:[
+      {id:uid(),ord:1,job:'Driveway / concrete',cust:'Pat',phone:'262-555-0142',area:'Oil spots left bay',access:'Cars moved · dog inside',chem:'Degreaser spot · 25°',window:'8–10',status:'Done',price:'Quoted',notes:'Rinse walk last'},
+      {id:uid(),ord:2,job:'House siding / soft wash',cust:'Morgan',phone:'262-555-0199',area:'Algae N wall',access:'Cover AC + outlets',chem:'Soft wash · dwell 10m',window:'10–12',status:'OnSite',price:'Quoted 2-story',notes:'Wind check before roof edge'},
+      {id:uid(),ord:3,job:'Deck / patio',cust:'Chris',phone:'',area:'Cedar deck · mildew',access:'Furniture stacked',chem:'Wood-safe mix · low PSI',window:'1–3',status:'Queued',price:'Quoted',notes:'DryTime before stain talk — no sell stain here'},
+      {id:uid(),ord:4,job:'Fleet / equipment',cust:'Alex',phone:'262-555-0110',area:'Shop lot · 3 vans',access:'Lot open after 2',chem:'Rinse + mild soap',window:'After 2',status:'Hold',price:'Fleet rate',notes:'Wait lot clear'},
+      {id:uid(),ord:5,job:'Combo exterior',cust:'Jamie',phone:'262-555-0177',area:'Drive + walk + stoop',access:'Gate code temp wipe EOD',chem:'Concrete tip set',window:'3–5',status:'Queued',price:'Quoted combo',notes:''}
+    ]});
+  editId=null; render();
+};
+if(!$('day').value){ const t=new Date(); $('day').value=t.toISOString().slice(0,10); }
+render();
+</script>
+</body>
+</html>

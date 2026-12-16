@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Free L1→L2 Handoff Checklist Generator — Novus Loop</title>
+  <meta name="description" content="Free helpdesk handoff checklist generator. Build an L1→L2 pack in minutes. Optional paid customization by Novus Loop (Kenosha / Pleasant Prairie, WI)." />
+  <style>
+    :root { --bg:#0b0f14; --card:#121821; --text:#e8eef6; --muted:#9aa8b8; --accent:#5b9fd4; --line:#243041; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    header, main, footer { max-width:880px; margin:0 auto; padding:1.1rem; }
+    header { border-bottom:1px solid var(--line); display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; align-items:center; }
+    a { color:var(--accent); }
+    h1 { font-size:clamp(1.5rem,3.5vw,2rem); margin:1.2rem 0 .5rem; }
+    .muted { color:var(--muted); }
+    .grid { display:grid; gap:1rem; }
+    @media(min-width:800px){ .grid.two { grid-template-columns:1fr 1fr; } }
+    label { display:block; font-size:.9rem; color:var(--muted); margin:.5rem 0 .25rem; }
+    input, textarea, select { width:100%; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:.55rem .65rem; font:inherit; }
+    textarea { min-height:88px; resize:vertical; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:1rem; }
+    button, .btn { appearance:none; border:0; border-radius:8px; padding:.65rem 1rem; font-weight:700; cursor:pointer; background:var(--accent); color:#061018; }
+    button.secondary { background:transparent; color:var(--text); border:1px solid var(--line); }
+    pre { white-space:pre-wrap; word-break:break-word; background:#0a1018; border:1px solid var(--line); border-radius:8px; padding:.85rem; font-size:.88rem; max-height:420px; overflow:auto; }
+    .row { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.75rem; }
+    footer { border-top:1px solid var(--line); color:var(--muted); font-size:.92rem; margin-top:1rem; padding-bottom:2rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Novus Loop</strong>
+    <nav class="muted"><a href="https://novusloop.com">Home</a> · <a href="mailto:bob@novusloop.com?subject=Handoff%20pack">Contact</a></nav>
+  </header>
+  <main>
+    <h1>L1→L2 handoff checklist generator</h1>
+    <p class="muted">Free tool. Fill the form → get a paste-ready Markdown handoff pack for your helpdesk. No account. Data stays in your browser.</p>
+
+    <div class="grid two" style="margin-top:1.25rem">
+      <section class="card">
+        <label for="team">Team / company name</label>
+        <input id="team" placeholder="e.g. Acme Support" />
+
+        <label for="ticket">Ticketing tool</label>
+        <input id="ticket" placeholder="e.g. ServiceNow, Jira, Zendesk, Halo" />
+
+        <label for="chat">Chat / phone</label>
+        <input id="chat" placeholder="e.g. Teams + queue phone" />
+
+        <label for="hours">Support hours</label>
+        <input id="hours" placeholder="e.g. M–F 8:30–5 CT" />
+
+        <label for="l2">L2 / escalate-to</label>
+        <input id="l2" placeholder="e.g. Tier-2 queue, on-call, vendor" />
+
+        <label for="issues">Top issue types (one per line)</label>
+        <textarea id="issues" placeholder="Password reset&#10;VPN down&#10;Email not syncing&#10;Printer mapping&#10;New hire access"></textarea>
+
+        <label for="never">Never do / out of scope (one per line)</label>
+        <textarea id="never" placeholder="No prod DB changes&#10;No sharing passwords in chat&#10;No approving access without manager"></textarea>
+
+        <div class="row">
+          <button type="button" id="gen">Generate pack</button>
+          <button type="button" class="secondary" id="sample">Load sample</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="row" style="margin-top:0">
+          <button type="button" class="secondary" id="copy">Copy Markdown</button>
+          <button type="button" class="secondary" id="dl">Download .md</button>
+        </div>
+        <label for="out">Output</label>
+        <pre id="out">Click Generate pack.</pre>
+        <p class="muted" style="margin:.75rem 0 0; font-size:.9rem">
+          Want this customized to your real queues and rolled out with training notes?
+          Fixed-fee custom packs — email <a href="mailto:bob@novusloop.com?subject=Custom%20handoff%20pack">bob@novusloop.com</a>
+          for a quote. Bob, Pleasant Prairie / Kenosha, WI. (Not a live ticket overflow service.)
+        </p>
+      </section>
+    </div>
+  </main>
+  <footer>
+    Novus Loop — scoped ops packs & simple tools. Free generator; optional paid customization.
+    <a href="mailto:bob@novusloop.com">bob@novusloop.com</a>
+  </footer>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    function lines(v) {
+      return String(v || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    }
+    function build() {
+      const team = $("team").value.trim() || "Support Team";
+      const ticket = $("ticket").value.trim() || "ticketing system";
+      const chat = $("chat").value.trim() || "chat/phone";
+      const hours = $("hours").value.trim() || "business hours";
+      const l2 = $("l2").value.trim() || "Tier-2 / escalate queue";
+      const issues = lines($("issues").value);
+      const never = lines($("never").value);
+      const issueBlock = (issues.length ? issues : ["(add top issues)"]).map((x,i) =>
+        `### ${i+1}. ${x}\n- [ ] Confirm identity / user impact\n- [ ] Reproduce or gather error text + screenshot\n- [ ] Check known fixes / KB for: ${x}\n- [ ] If unresolved in 15–20 min or blocked → escalate to ${l2} with notes below\n- [ ] Update ${ticket} status + customer-facing summary\n`).join("\n");
+      const neverBlock = (never.length ? never : ["(add out-of-scope rules)"]).map(x => `- ${x}`).join("\n");
+      return `# ${team} — L1→L2 Handoff Checklist\n\n_Generated with Novus Loop free tool. Customize before production use._\n\n## Channels\n- Ticket system: **${ticket}**\n- Chat/phone: **${chat}**\n- Hours: **${hours}**\n- Escalate to: **${l2}**\n\n## Global L1 rules\n- [ ] Verify requester identity per policy\n- [ ] Capture: who, what, when started, error text, impact, urgency\n- [ ] Search KB / past tickets before escalating\n- [ ] Do not leave customer without next update time\n- [ ] Never share passwords or secrets in ${chat}\n\n## Out of scope / never\n${neverBlock}\n\n## Issue playbooks\n${issueBlock}\n## Escalation note template (paste into ${ticket})\n\`\`\`\nUser:\nImpact:\nSteps tried:\nError/evidence:\nAccess/constraints:\nAsk for L2:\n\`\`\`\n\n## Definition of done (L1)\n- Ticket fields complete\n- Customer updated\n- Either resolved with root note OR clean handoff to ${l2}\n\n---\nOptional: Novus Loop fixed-fee custom handoff packs — bob@novusloop.com\n`;
+    }
+    function render() { $("out").textContent = build(); }
+    $("gen").onclick = render;
+    $("sample").onclick = () => {
+      $("team").value = "North Shore Helpdesk";
+      $("ticket").value = "HaloPSA";
+      $("chat").value = "Teams + main queue";
+      $("hours").value = "M–F 8:30–5 CT";
+      $("l2").value = "Tier-2 queue";
+      $("issues").value = "Password reset\nVPN down\nEmail not syncing\nPrinter mapping\nNew hire access";
+      $("never").value = "No prod DB changes\nNo sharing passwords in chat\nNo access approval without manager ticket";
+      render();
+    };
+    $("copy").onclick = async () => {
+      render();
+      try {
+        await navigator.clipboard.writeText($("out").textContent);
+        $("copy").textContent = "Copied";
+        setTimeout(() => $("copy").textContent = "Copy Markdown", 1200);
+      } catch {
+        $("copy").textContent = "Select + copy manually";
+      }
+    };
+    $("dl").onclick = () => {
+      render();
+      const blob = new Blob([$("out").textContent], {type:"text/markdown"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "l1-l2-handoff-checklist.md";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+  </script>
+</body>
+</html>

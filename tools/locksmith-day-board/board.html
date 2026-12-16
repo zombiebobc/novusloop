@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Mobile locksmith emergency day board — offline</title>
+<style>
+  :root { --bg:#12131a; --card:#1a1d28; --ink:#e9ecf4; --muted:#96a0b4; --ok:#3dd68c; --bad:#ff6b6b; --line:#2c3142; --accent:#7aa2ff; --warn:#e0b567; --hold:#ff9f6b; --parts:#c9a0ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  header, main, footer { max-width:1100px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.25rem; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:.9rem; margin-bottom:14px; }
+  .warn { background:#2a2418; border:1px solid #8a6a2b; color:#ffd7a8; padding:10px 12px; border-radius:8px; margin:12px 0; font-size:.9rem; }
+  .grid { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); margin-bottom:12px; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:.8rem; color:var(--muted); }
+  input, select, textarea, button { font:inherit; border-radius:8px; border:1px solid var(--line); background:#0d1018; color:var(--ink); padding:8px 10px; }
+  textarea { min-height:56px; resize:vertical; }
+  button { cursor:pointer; background:#2a3142; }
+  button.primary { background:var(--accent); color:#0b1220; border-color:transparent; font-weight:600; }
+  button.danger { background:#4a1f1f; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin:10px 0; }
+  .stats { display:flex; gap:12px; flex-wrap:wrap; margin:8px 0 0; }
+  .stat { background:#0d1018; border:1px solid var(--line); border-radius:10px; padding:8px 12px; min-width:96px; }
+  .stat b { display:block; font-size:1.15rem; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .tiny { font-size:.8rem; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:.7rem; text-transform:uppercase; letter-spacing:.03em; }
+  .badge { font-size:.72rem; padding:2px 8px; border-radius:999px; border:1px solid var(--line); display:inline-block; }
+  .s-Queued { color:var(--muted); }
+  .s-Assigned { color:var(--accent); border-color:#3a5a9a; }
+  .s-Enroute { color:var(--warn); border-color:#6a5a2a; }
+  .s-Onscene { color:var(--hold); border-color:#8a4a2a; }
+  .s-PartsHold { color:var(--parts); border-color:#6a4a9a; }
+  .s-Complete { color:var(--ok); border-color:#2a6a4a; }
+  .s-Cancel { color:var(--bad); border-color:#8a3a3a; }
+  .s-Hold { color:var(--hold); border-color:#8a4a2a; }
+  tr.done td { opacity:.72; }
+  .p-A { color:var(--bad); font-weight:700; }
+  .p-B { color:var(--warn); }
+  .p-C { color:var(--muted); }
+  @media print {
+    body { background:#fff; color:#000; }
+    button, .warn, .noprint { display:none !important; }
+    .card, input, select, textarea { border-color:#ccc; background:#fff; color:#000; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mobile locksmith emergency day board</h1>
+  <p class="sub">Offline · local only · small mobile locksmith desks. Not CAD, key-cutting ERP, or insurance software.</p>
+  <div class="warn">Ops board only. Do <b>not</b> store SSN, full ID/DL photos, PAN, gate-code vaults, or master-key schedules. Short caller + site type is enough. Ownership proof = flag only (Pending / Verified / Refused) — never paste document numbers. Not lock-picking training, safe-cracking, or “bypass any lock” coaching. Not fake-police / after-hours scare scams.</div>
+</header>
+<main>
+  <section class="card">
+    <div class="grid">
+      <label>Shop / desk<input id="station" placeholder="Kenosha mobile desk"/></label>
+      <label>Dispatcher<input id="lead" placeholder="Chris"/></label>
+      <label>Date<input id="day" type="date"/></label>
+      <label>Techs out<input id="units" placeholder="Van 1 · Van 2 · bike box"/></label>
+    </div>
+    <div class="actions noprint">
+      <button class="primary" id="btnSaveMeta">Save day header</button>
+      <button id="btnDemo">Load demo day</button>
+      <button id="btnExport">Export CSV</button>
+      <button class="danger" id="btnClear">Clear all</button>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="card noprint">
+    <h2 style="margin:0 0 8px;font-size:1rem;">Add / edit call</h2>
+    <div class="grid">
+      <label># call<input id="ord" type="number" min="1" value="1"/></label>
+      <label>Priority
+        <select id="priority">
+          <option>A</option>
+          <option selected>B</option>
+          <option>C</option>
+        </select>
+      </label>
+      <label>Job type
+        <select id="job">
+          <option>Auto lockout</option>
+          <option>Home lockout</option>
+          <option>Commercial lockout</option>
+          <option>Rekey</option>
+          <option>Lock install/repair</option>
+          <option>Duplicate keys</option>
+          <option>Ignition / transponder</option>
+          <option>Safe (note only)</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <label>Caller (short)<input id="caller" placeholder="M. Diaz · cell last4"/></label>
+      <label>Phone<input id="phone" placeholder="262-555-0142"/></label>
+      <label>Site / area<input id="loc" placeholder="PP Target lot · north doors"/></label>
+      <label>Asset note<input id="asset" placeholder="2019 CR-V · house front · suite B"/></label>
+      <label>Ownership proof
+        <select id="proof">
+          <option>Pending</option>
+          <option>Verified on scene</option>
+          <option>Refused / unclear</option>
+          <option>N/A scheduled</option>
+        </select>
+      </label>
+      <label>Tech / van<input id="tech" placeholder="Van 2 · Lee"/></label>
+      <label>ETA promised<input id="eta" placeholder="35m · by 2:40p"/></label>
+      <label>Blank / parts
+        <select id="parts">
+          <option>On truck</option>
+          <option>Need blank</option>
+          <option>Need cylinder</option>
+          <option>Need battery fob</option>
+          <option>Order / hold</option>
+          <option>N/A</option>
+        </select>
+      </label>
+      <label>Pay flag
+        <select id="pay">
+          <option>Card on scene</option>
+          <option>Cash</option>
+          <option>Account / property</option>
+          <option>Quote first</option>
+          <option>Hold / unclear</option>
+        </select>
+      </label>
+      <label>Status
+        <select id="status">
+          <option>Queued</option>
+          <option>Assigned</option>
+          <option>Enroute</option>
+          <option>Onscene</option>
+          <option>PartsHold</option>
+          <option>Complete</option>
+          <option>Hold</option>
+          <option>Cancel</option>
+        </select>
+      </label>
+      <label>Notes<textarea id="notes" placeholder="Non-damage entry preferred · spare with neighbor? · no kids inside"></textarea></label>
+    </div>
+    <div class="actions">
+      <button class="primary" id="btnAdd">Save call</button>
+      <button id="btnNew">New blank</button>
+    </div>
+    <p class="tiny">Priority A = person locked out in weather / medical / kids / blocking roadway · B = standard emergency lockout · C = scheduled rekey/install. Edit by matching # call. Proof flag only — never store ID numbers.</p>
+  </section>
+
+  <section class="card">
+    <div class="actions noprint" style="margin-top:0;margin-bottom:8px;">
+      <label style="flex-direction:row;align-items:center;gap:8px;">Filter
+        <select id="filter">
+          <option value="open">Open only</option>
+          <option value="all">All</option>
+          <option value="A">Priority A</option>
+          <option value="Complete">Complete</option>
+        </select>
+      </label>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Pri</th><th>Job</th><th>Caller / site</th><th>Asset</th><th>Proof</th><th>Tech</th><th>ETA</th><th>Parts</th><th>Pay</th><th>Status</th><th class="noprint"></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<footer class="tiny">
+  Explore toe-dip · Novus sample flavor · localStorage key <code>novus_locksmith_dispatch_v1</code> · not professional advice · not a SaaS.
+</footer>
+<script>
+(function(){
+  const KEY = 'novus_locksmith_dispatch_v1';
+  const $ = id => document.getElementById(id);
+  const fields = ['ord','priority','job','caller','phone','loc','asset','proof','tech','eta','parts','pay','status','notes'];
+
+  function load(){
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}'); }
+    catch(e){ return {}; }
+  }
+  function save(data){ localStorage.setItem(KEY, JSON.stringify(data)); }
+
+  function blankCall(){
+    return {ord:1,priority:'B',job:'Auto lockout',caller:'',phone:'',loc:'',asset:'',proof:'Pending',tech:'',eta:'',parts:'On truck',pay:'Card on scene',status:'Queued',notes:''};
+  }
+
+  function ensure(){
+    const d = load();
+    if(!d.meta) d.meta = {station:'',lead:'',day:'',units:''};
+    if(!Array.isArray(d.calls)) d.calls = [];
+    return d;
+  }
+
+  function fillMeta(m){
+    $('station').value = m.station || '';
+    $('lead').value = m.lead || '';
+    $('day').value = m.day || '';
+    $('units').value = m.units || '';
+  }
+  function readMeta(){
+    return {station:$('station').value.trim(), lead:$('lead').value.trim(), day:$('day').value, units:$('units').value.trim()};
+  }
+  function fillForm(c){
+    fields.forEach(f => { if($(f)) $(f).value = c[f] != null ? c[f] : ''; });
+  }
+  function readForm(){
+    const c = {};
+    fields.forEach(f => c[f] = $(f).value);
+    c.ord = parseInt(c.ord,10) || 1;
+    return c;
+  }
+
+  function isOpen(s){ return !['Complete','Cancel'].includes(s); }
+
+  function stats(calls){
+    const open = calls.filter(c => isOpen(c.status));
+    const a = open.filter(c => c.priority==='A').length;
+    const en = open.filter(c => c.status==='Enroute' || c.status==='Onscene').length;
+    const parts = open.filter(c => c.status==='PartsHold' || (c.parts||'').startsWith('Need') || c.parts==='Order / hold').length;
+    const done = calls.filter(c => c.status==='Complete').length;
+    $('stats').innerHTML = `
+      <div class="stat"><span class="tiny">Open</span><b>${open.length}</b></div>
+      <div class="stat"><span class="tiny">Priority A open</span><b>${a}</b></div>
+      <div class="stat"><span class="tiny">En route / on scene</span><b>${en}</b></div>
+      <div class="stat"><span class="tiny">Parts pressure</span><b>${parts}</b></div>
+      <div class="stat"><span class="tiny">Complete</span><b>${done}</b></div>
+      <div class="stat"><span class="tiny">Total calls</span><b>${calls.length}</b></div>`;
+  }
+
+  function render(){
+    const d = ensure();
+    fillMeta(d.meta);
+    const f = $('filter').value;
+    let rows = d.calls.slice().sort((a,b)=> (a.ord||0)-(b.ord||0));
+    if(f==='open') rows = rows.filter(c => isOpen(c.status));
+    else if(f==='A') rows = rows.filter(c => c.priority==='A');
+    else if(f==='Complete') rows = rows.filter(c => c.status==='Complete');
+    stats(d.calls);
+    const tb = $('tbody');
+    tb.innerHTML = '';
+    if(!rows.length){
+      tb.innerHTML = '<tr><td colspan="12" class="tiny">No calls yet — add one or load demo day.</td></tr>';
+      return;
+    }
+    rows.forEach(c => {
+      const tr = document.createElement('tr');
+      if(!isOpen(c.status)) tr.className = 'done';
+      const st = (c.status||'Queued').replace(/\s+/g,'');
+      tr.innerHTML = `
+        <td>${c.ord||''}</td>
+        <td class="p-${c.priority||'B'}">${c.priority||''}</td>
+        <td>${esc(c.job)}</td>
+        <td><strong>${esc(c.caller)}</strong><div class="tiny">${esc(c.phone)} · ${esc(c.loc)}</div></td>
+        <td>${esc(c.asset)}</td>
+        <td class="tiny">${esc(c.proof)}</td>
+        <td>${esc(c.tech)}</td>
+        <td>${esc(c.eta)}</td>
+        <td class="tiny">${esc(c.parts)}</td>
+        <td class="tiny">${esc(c.pay)}</td>
+        <td><span class="badge s-${st}">${esc(c.status)}</span><div class="tiny">${esc(c.notes)}</div></td>
+        <td class="noprint"><button data-edit="${c.ord}">Edit</button></td>`;
+      tb.appendChild(tr);
+    });
+    tb.querySelectorAll('button[data-edit]').forEach(btn => {
+      btn.onclick = () => {
+        const d2 = ensure();
+        const hit = d2.calls.find(x => String(x.ord)===btn.getAttribute('data-edit'));
+        if(hit) fillForm(hit);
+      };
+    });
+  }
+
+  function esc(s){
+    return String(s??'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  $('btnSaveMeta').onclick = () => {
+    const d = ensure(); d.meta = readMeta(); save(d); render();
+  };
+  $('btnAdd').onclick = () => {
+    const d = ensure();
+    const c = readForm();
+    const i = d.calls.findIndex(x => Number(x.ord)===Number(c.ord));
+    if(i>=0) d.calls[i]=c; else d.calls.push(c);
+    d.meta = readMeta();
+    save(d); render();
+    $('ord').value = (Math.max(0, ...d.calls.map(x=>Number(x.ord)||0)) + 1);
+  };
+  $('btnNew').onclick = () => {
+    const d = ensure();
+    const next = (Math.max(0, ...d.calls.map(x=>Number(x.ord)||0)) + 1) || 1;
+    fillForm(Object.assign(blankCall(), {ord: next}));
+  };
+  $('btnClear').onclick = () => {
+    if(!confirm('Clear all local locksmith dispatch data for this board?')) return;
+    localStorage.removeItem(KEY); fillForm(blankCall()); render();
+  };
+  $('filter').onchange = render;
+  $('btnExport').onclick = () => {
+    const d = ensure();
+    const cols = ['ord','priority','job','caller','phone','loc','asset','proof','tech','eta','parts','pay','status','notes'];
+    const lines = [cols.join(',')].concat(d.calls.map(c => cols.map(k => csv(c[k])).join(',')));
+    const blob = new Blob([lines.join('\n')], {type:'text/csv'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'locksmith-dispatch-day.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  function csv(v){
+    const s = String(v??'');
+    return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+  }
+  $('btnDemo').onclick = () => {
+    const today = new Date();
+    const iso = today.toISOString().slice(0,10);
+    const d = {
+      meta: {station:'Lakeshore Lock desk', lead:'Chris', day: iso, units:'Van 1 auto · Van 2 residential · blank kit'},
+      calls: [
+        {ord:1,priority:'A',job:'Auto lockout',caller:'R. Patel',phone:'262-555-0188',loc:'I-94 rest area · south lot',asset:'Gray Odyssey · kids not inside',proof:'Pending',tech:'Van 1 · Dee',eta:'25m',parts:'On truck',pay:'Card on scene',status:'Enroute',notes:'Weather cold · non-damage preferred'},
+        {ord:2,priority:'B',job:'Home lockout',caller:'J. Okonkwo',phone:'262-555-0171',loc:'Pleasant Prairie · cul-de-sac',asset:'Front deadbolt · spare with neighbor?',proof:'Verified on scene',tech:'Van 2 · Mo',eta:'45m',parts:'On truck',pay:'Cash',status:'Assigned',notes:'Photo ID on scene · no gate codes stored'},
+        {ord:3,priority:'B',job:'Rekey',caller:'Harbor Property',phone:'262-555-0199',loc:'Racine duplex turn',asset:'3 exterior · 2 mail',proof:'N/A scheduled',tech:'',eta:'after 3p',parts:'Need cylinder',pay:'Account / property',status:'PartsHold',notes:'Wait cylinder drop from supplier'},
+        {ord:4,priority:'C',job:'Duplicate keys',caller:'A. Nguyen',phone:'262-555-0133',loc:'Shop counter later',asset:'House Schlage · 4 copies',proof:'N/A scheduled',tech:'desk',eta:'walk-in window',parts:'Need blank',pay:'Card on scene',status:'Queued',notes:'Customer brings working key'},
+        {ord:5,priority:'B',job:'Ignition / transponder',caller:'M. Diaz',phone:'262-555-0142',loc:'Kenosha Walmart lot',asset:'2016 Camry · no spare fob',proof:'Verified on scene',tech:'Van 1 · Dee',eta:'done 12:40p',parts:'Need battery fob',pay:'Card on scene',status:'Complete',notes:'Quoted before cut · no VIN vault'}
+      ]
+    };
+    save(d); fillForm(d.calls[2]); render();
+  };
+
+  const d0 = ensure();
+  fillMeta(d0.meta);
+  if(!d0.meta.day){
+    const t = new Date(); $('day').value = t.toISOString().slice(0,10);
+  }
+  if(!d0.calls.length) fillForm(blankCall());
+  else {
+    const open = d0.calls.filter(c => isOpen(c.status)).sort((a,b)=>a.ord-b.ord);
+    fillForm(open[0] || d0.calls[0]);
+  }
+  render();
+})();
+</script>
+</body>
+</html>

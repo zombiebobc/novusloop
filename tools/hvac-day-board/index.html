@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>HVAC service-call day board — offline</title>
+<style>
+  :root { --bg:#12131a; --card:#1a1d28; --ink:#e9ecf4; --muted:#96a0b4; --ok:#3dd68c; --bad:#ff6b6b; --line:#2c3142; --accent:#7aa2ff; --warn:#e0b567; --hold:#ff9f6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  header, main, footer { max-width:1100px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.25rem; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:.9rem; margin-bottom:14px; }
+  .warn { background:#2a2418; border:1px solid #8a6a2b; color:#ffd7a8; padding:10px 12px; border-radius:8px; margin:12px 0; font-size:.9rem; }
+  .grid { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); margin-bottom:12px; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:.8rem; color:var(--muted); }
+  input, select, textarea, button { font:inherit; border-radius:8px; border:1px solid var(--line); background:#0d1018; color:var(--ink); padding:8px 10px; }
+  textarea { min-height:64px; resize:vertical; }
+  button { cursor:pointer; background:#2a3142; }
+  button.primary { background:var(--accent); color:#0b1220; border-color:transparent; font-weight:600; }
+  button.danger { background:#4a1f1f; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin:10px 0; }
+  .stats { display:flex; gap:12px; flex-wrap:wrap; margin:8px 0 0; }
+  .stat { background:#0d1018; border:1px solid var(--line); border-radius:10px; padding:8px 12px; min-width:96px; }
+  .stat b { display:block; font-size:1.15rem; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .tiny { font-size:.8rem; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:.72rem; text-transform:uppercase; letter-spacing:.03em; }
+  .badge { font-size:.72rem; padding:2px 8px; border-radius:999px; border:1px solid var(--line); display:inline-block; }
+  .s-Queued { color:var(--muted); }
+  .s-EnRoute { color:var(--accent); border-color:#3a5a9a; }
+  .s-OnSite { color:var(--warn); border-color:#6a5a2a; }
+  .s-PartsHold { color:var(--hold); border-color:#8a4a2a; }
+  .s-Done { color:var(--ok); border-color:#2a6a4a; }
+  .s-Callback { color:var(--bad); border-color:#8a3a3a; }
+  tr.done td { opacity:.72; }
+  @media print {
+    body { background:#fff; color:#000; }
+    button, .warn, .noprint { display:none !important; }
+    .card, input, select, textarea { border-color:#ccc; background:#fff; color:#000; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>HVAC service-call day board</h1>
+  <p class="sub">Offline · local only · small HVAC service trucks. Not a field-service SaaS, EPA cert, or payment tool.</p>
+  <div class="warn">Ops board only. Do <b>not</b> store SSN, full ID numbers, bank/PAN, medical data, or gate-code vaults. Customer first name + phone is enough. This is <b>not</b> licensing, code inspection, or inventory ERP.</div>
+</header>
+<main>
+  <section class="card">
+    <div class="grid">
+      <label>Truck / tech<input id="truck" placeholder="Van 3 · Alex"/></label>
+      <label>Dispatcher<input id="disp" placeholder="Kim"/></label>
+      <label>Day<input id="day" type="date"/></label>
+      <label>Shop tag<input id="shop" placeholder="North side · Fri route"/></label>
+      <label>Day note<textarea id="note" placeholder="Hot afternoon · prioritize no-cool calls…"></textarea></label>
+    </div>
+    <div class="actions noprint">
+      <button class="primary" id="saveMeta">Save header</button>
+      <button id="addCall">+ Service call</button>
+      <button id="seed">Load demo day</button>
+      <button id="exportJson">Export JSON</button>
+      <button id="exportCsv">Export CSV</button>
+      <button id="printBtn">Print</button>
+      <button class="danger" id="wipe">Wipe local data</button>
+      <label class="tiny" style="flex-direction:row;align-items:center;gap:6px;">Import JSON<input type="file" id="importFile" accept="application/json,.json"/></label>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="card noprint">
+    <strong>Add / edit call</strong>
+    <div class="grid" style="margin-top:8px">
+      <label># stop<input id="ord" type="number" min="1" step="1" value="1"/></label>
+      <label>Window
+        <select id="window">
+          <option>AM</option>
+          <option>Mid</option>
+          <option>PM</option>
+          <option>Flex</option>
+        </select>
+      </label>
+      <label>Customer<input id="cust" placeholder="Rivera · 414-555-0102"/></label>
+      <label>Address<input id="addr" placeholder="12 Birch · condo lobby"/></label>
+      <label>System
+        <select id="system">
+          <option>Split AC</option>
+          <option>Furnace</option>
+          <option>Heat pump</option>
+          <option>Mini-split</option>
+          <option>Boiler</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <label>Symptom<input id="symptom" placeholder="No cool · icing · odd noise"/></label>
+      <label>Status
+        <select id="status">
+          <option>Queued</option>
+          <option>EnRoute</option>
+          <option>OnSite</option>
+          <option>PartsHold</option>
+          <option>Done</option>
+          <option>Callback</option>
+        </select>
+      </label>
+      <label>Parts hold<input id="parts" placeholder="Cap 45/5 · pickup tomorrow"/></label>
+      <label>Return / note<textarea id="cnote" placeholder="Filter left · quote blower…"></textarea></label>
+    </div>
+    <div class="actions">
+      <button class="primary" id="saveCall">Save call</button>
+      <button id="cancelEdit">Clear form</button>
+      <input type="hidden" id="editId"/>
+    </div>
+  </section>
+
+  <section class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Win</th><th>Customer</th><th>System</th><th>Symptom</th><th>Status</th><th>Parts</th><th class="noprint"></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </section>
+</main>
+<footer class="tiny">localStorage key: hvac-svc-day-v1 · demo data only · wipe before shared device</footer>
+<script>
+(function(){
+  const KEY = 'hvac-svc-day-v1';
+  const $ = (id) => document.getElementById(id);
+  const empty = () => ({ meta: { truck:'', disp:'', day:'', shop:'', note:'' }, calls: [] });
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || empty(); } catch(e){ return empty(); } }
+  function save(s){ localStorage.setItem(KEY, JSON.stringify(s)); render(); }
+  let state = load();
+
+  function uid(){ return 'c'+Math.random().toString(36).slice(2,9); }
+
+  function render(){
+    const m = state.meta || {};
+    $('truck').value = m.truck||''; $('disp').value = m.disp||'';
+    $('day').value = m.day||''; $('shop').value = m.shop||''; $('note').value = m.note||'';
+    const calls = (state.calls||[]).slice().sort((a,b)=>(+a.ord||0)-(+b.ord||0));
+    const counts = {Queued:0,EnRoute:0,OnSite:0,PartsHold:0,Done:0,Callback:0};
+    calls.forEach(c => { counts[c.status] = (counts[c.status]||0)+1; });
+    $('stats').innerHTML = [
+      ['Stops', calls.length],
+      ['Open', (counts.Queued||0)+(counts.EnRoute||0)+(counts.OnSite||0)],
+      ['Parts hold', counts.PartsHold||0],
+      ['Done', counts.Done||0],
+      ['Callback', counts.Callback||0]
+    ].map(([k,v])=>`<div class="stat"><b>${v}</b><span class="tiny">${k}</span></div>`).join('');
+    $('tbody').innerHTML = calls.map(c => {
+      const done = c.status==='Done' ? 'done' : '';
+      return `<tr class="${done}">
+        <td>${c.ord||''}</td>
+        <td>${esc(c.window||'')}</td>
+        <td><div>${esc(c.cust||'')}</div><div class="tiny">${esc(c.addr||'')}</div></td>
+        <td>${esc(c.system||'')}</td>
+        <td>${esc(c.symptom||'')}${c.cnote?`<div class="tiny">${esc(c.cnote)}</div>`:''}</td>
+        <td><span class="badge s-${esc(c.status||'Queued')}">${esc(c.status||'')}</span></td>
+        <td>${esc(c.parts||'—')}</td>
+        <td class="noprint">
+          <button data-edit="${c.id}">Edit</button>
+          <button data-del="${c.id}">Del</button>
+        </td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="8" class="tiny">No calls yet — add one or load demo day.</td></tr>`;
+  }
+
+  function esc(s){ return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+
+  function clearForm(){
+    $('editId').value=''; $('ord').value='1'; $('window').value='AM';
+    $('cust').value=''; $('addr').value=''; $('system').value='Split AC';
+    $('symptom').value=''; $('status').value='Queued'; $('parts').value=''; $('cnote').value='';
+  }
+
+  $('saveMeta').onclick = () => {
+    state.meta = { truck:$('truck').value.trim(), disp:$('disp').value.trim(), day:$('day').value, shop:$('shop').value.trim(), note:$('note').value.trim() };
+    save(state);
+  };
+  $('addCall').onclick = () => { clearForm(); $('ord').value = String((state.calls||[]).length+1); };
+  $('cancelEdit').onclick = clearForm;
+  $('saveCall').onclick = () => {
+    const id = $('editId').value || uid();
+    const row = {
+      id, ord: +$('ord').value||1, window:$('window').value, cust:$('cust').value.trim(),
+      addr:$('addr').value.trim(), system:$('system').value, symptom:$('symptom').value.trim(),
+      status:$('status').value, parts:$('parts').value.trim(), cnote:$('cnote').value.trim()
+    };
+    const i = (state.calls||[]).findIndex(c => c.id===id);
+    if(i>=0) state.calls[i]=row; else { state.calls=state.calls||[]; state.calls.push(row); }
+    save(state); clearForm();
+  };
+  $('tbody').onclick = (e) => {
+    const ed = e.target.getAttribute('data-edit');
+    const del = e.target.getAttribute('data-del');
+    if(ed){
+      const c = (state.calls||[]).find(x=>x.id===ed); if(!c) return;
+      $('editId').value=c.id; $('ord').value=c.ord||1; $('window').value=c.window||'AM';
+      $('cust').value=c.cust||''; $('addr').value=c.addr||''; $('system').value=c.system||'Split AC';
+      $('symptom').value=c.symptom||''; $('status').value=c.status||'Queued';
+      $('parts').value=c.parts||''; $('cnote').value=c.cnote||'';
+    }
+    if(del){ state.calls=(state.calls||[]).filter(x=>x.id!==del); save(state); }
+  };
+  $('seed').onclick = () => {
+    state = {
+      meta: { truck:'Van 3 · Alex', disp:'Kim', day: new Date().toISOString().slice(0,10), shop:'North Fri · demo', note:'Prioritize no-cool + elderly' },
+      calls: [
+        {id:uid(),ord:1,window:'AM',cust:'Rivera · 414-555-0102',addr:'12 Birch condo',system:'Split AC',symptom:'No cool / weak airflow',status:'Done',parts:'',cnote:'Dirty filter + capacitor OK'},
+        {id:uid(),ord:2,window:'AM',cust:'Nguyen · 262-555-0188',addr:'88 Oak SFH',system:'Heat pump',symptom:'Icing outdoor',status:'PartsHold',parts:'TXV kit · order Mon',cnote:'Temp fix — return'},
+        {id:uid(),ord:3,window:'Mid',cust:'Patel · 262-555-0144',addr:'4 Pine townhome',system:'Furnace',symptom:'Odd rattle on start',status:'EnRoute',parts:'',cnote:''},
+        {id:uid(),ord:4,window:'PM',cust:'Brooks · 414-555-0199',addr:'221 Maple',system:'Mini-split',symptom:'Room 2 dead',status:'Queued',parts:'',cnote:'Gate code with office'},
+        {id:uid(),ord:5,window:'PM',cust:'Cruz · callback',addr:'9 Cedar',system:'Boiler',symptom:'Prior no-heat fix check',status:'Callback',parts:'',cnote:'Confirm pressure after 24h'}
+      ]
+    };
+    save(state);
+  };
+  $('exportJson').onclick = () => {
+    const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+    const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='hvac-service-day.json'; a.click();
+  };
+  $('exportCsv').onclick = () => {
+    const rows = [['ord','window','customer','address','system','symptom','status','parts','note']];
+    (state.calls||[]).forEach(c => rows.push([c.ord,c.window,c.cust,c.addr,c.system,c.symptom,c.status,c.parts,c.cnote]));
+    const csv = rows.map(r => r.map(x => `"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], {type:'text/csv'});
+    const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='hvac-service-day.csv'; a.click();
+  };
+  $('printBtn').onclick = () => window.print();
+  $('wipe').onclick = () => { if(confirm('Wipe all local HVAC day data?')){ state=empty(); save(state); clearForm(); } };
+  $('importFile').onchange = async (e) => {
+    const f = e.target.files && e.target.files[0]; if(!f) return;
+    try { state = JSON.parse(await f.text()); save(state); } catch(err){ alert('Bad JSON'); }
+    e.target.value='';
+  };
+  render();
+})();
+</script>
+</body>
+</html>

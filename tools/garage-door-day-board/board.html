@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Garage door service day board — offline</title>
+<style>
+  :root { --bg:#12161a; --card:#1a2026; --ink:#eef3f7; --muted:#8f9aa6; --ok:#3dd68c; --bad:#ff6b6b; --line:#2c3640; --accent:#5eb1ff; --hold:#ff9f6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  header, main, footer { max-width:1140px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.25rem; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:.9rem; margin-bottom:14px; }
+  .warn { background:#1a2430; border:1px solid #3a5a7a; color:#cfe4ff; padding:10px 12px; border-radius:8px; margin:12px 0; font-size:.9rem; }
+  .grid { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); margin-bottom:12px; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:.8rem; color:var(--muted); }
+  input, select, textarea, button { font:inherit; border-radius:8px; border:1px solid var(--line); background:#0d1115; color:var(--ink); padding:8px 10px; }
+  textarea { min-height:56px; resize:vertical; }
+  button { cursor:pointer; background:#25303a; }
+  button.primary { background:var(--accent); color:#061018; border-color:transparent; font-weight:600; }
+  button.danger { background:#4a1f1f; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin:10px 0; }
+  .stats { display:flex; gap:12px; flex-wrap:wrap; margin:8px 0 0; }
+  .stat { background:#0d1115; border:1px solid var(--line); border-radius:10px; padding:8px 12px; min-width:96px; }
+  .stat b { display:block; font-size:1.15rem; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .tiny { font-size:.8rem; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:.7rem; text-transform:uppercase; letter-spacing:.03em; }
+  .badge { font-size:.72rem; padding:2px 8px; border-radius:999px; border:1px solid var(--line); display:inline-block; }
+  .s-Queued { color:var(--muted); }
+  .s-Dispatched { color:var(--accent); border-color:#3a6a9a; }
+  .s-Onsite { color:#ffb86b; border-color:#8a5a2a; }
+  .s-Parts { color:#c9a0ff; border-color:#6a4a9a; }
+  .s-Done { color:var(--ok); border-color:#2a6a4a; }
+  .s-Hold { color:var(--hold); border-color:#8a4a2a; }
+  .s-Issue { color:var(--bad); border-color:#8a3a3a; }
+  tr.done td { opacity:.72; }
+  @media print {
+    body { background:#fff; color:#000; }
+    button, .warn, .noprint { display:none !important; }
+    .card, input, select, textarea { border-color:#ccc; background:#fff; color:#000; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Garage door service day board</h1>
+  <p class="sub">Offline · local only · independent garage-door repair/install. Not a warranty portal, not a POS, not payments.</p>
+  <div class="warn">Ops board only. Do <b>not</b> store card numbers or SSN. Access notes are temporary — wipe after the day. Not spring/torsion safety training. Do not claim “factory authorized” or UL cert unless true for that shop.</div>
+</header>
+<main>
+  <section class="card">
+    <div class="grid">
+      <label>Shop / truck<input id="station" placeholder="Van 1 · spring kit"/></label>
+      <label>Dispatcher / lead<input id="lead" placeholder="Mike"/></label>
+      <label>Date<input id="day" type="date"/></label>
+      <label>Default tech<input id="runDefault" placeholder="Tech A · Luis"/></label>
+    </div>
+    <div class="actions noprint">
+      <button class="primary" id="btnSaveMeta">Save day header</button>
+      <button id="btnDemo">Load demo day</button>
+      <button id="btnExport">Export CSV</button>
+      <button class="danger" id="btnClear">Clear all</button>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="card noprint">
+    <h2 style="margin:0 0 8px;font-size:1rem;">Add / edit call</h2>
+    <div class="grid">
+      <label># stop<input id="ord" type="number" min="1" value="1"/></label>
+      <label>Job type
+        <select id="product">
+          <option>Spring / cable</option>
+          <option>Opener / remote</option>
+          <option>Panel / section</option>
+          <option>Track / roller</option>
+          <option>New install</option>
+          <option>Tune-up</option>
+          <option>Commercial</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <label>Customer / area<input id="customer" placeholder="72nd · Rivera"/></label>
+      <label>Window / ETA<input id="ready" placeholder="9–11 · AM"/></label>
+      <label>Parts
+        <select id="fulfill">
+          <option>On truck</option>
+          <option>Order needed</option>
+          <option>Ordered / waiting</option>
+          <option>Diagnose first</option>
+          <option>N/A</option>
+        </select>
+      </label>
+      <label>Tech<input id="run" placeholder="Tech A · Luis"/></label>
+      <label>Status
+        <select id="status">
+          <option>Queued</option>
+          <option>Dispatched</option>
+          <option>Onsite</option>
+          <option>Parts</option>
+          <option>Done</option>
+          <option>Hold</option>
+          <option>Issue</option>
+        </select>
+      </label>
+      <label>Access / door flag
+        <select id="paid">
+          <option>Single · side door OK</option>
+          <option>Double · gate code note</option>
+          <option>Commercial dock</option>
+          <option>No power on site</option>
+          <option>Callback / redo</option>
+          <option>Unknown access</option>
+        </select>
+      </label>
+    </div>
+    <label style="margin-top:8px;">Notes / opener model / symptoms<textarea id="notes" placeholder="LiftMaster · broken torsion spring · remote works · dog in yard"></textarea></label>
+    <div class="actions">
+      <button class="primary" id="btnAdd">Save call</button>
+      <button id="btnResetForm">Reset form</button>
+    </div>
+    <p class="tiny" id="editHint"></p>
+  </section>
+
+  <section class="card">
+    <h2 style="margin:0 0 8px;font-size:1rem;">Today’s calls</h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Type</th><th>Customer</th><th>Window</th><th>Parts</th><th>Tech</th><th>Status</th><th>Access</th><th>Notes</th><th class="noprint"></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<footer class="tiny">Local browser storage only · demo data · not a client case study · Novus Loop explore toe-dip</footer>
+<script>
+const KEY = "nl_garage_door_day_board_v1";
+const $ = (id) => document.getElementById(id);
+let editId = null;
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY) || "{}"); }
+  catch { return {}; }
+}
+function save(data) { localStorage.setItem(KEY, JSON.stringify(data)); }
+
+function uid() { return "c" + Math.random().toString(36).slice(2, 9); }
+
+function render() {
+  const d = load();
+  $("station").value = d.station || "";
+  $("lead").value = d.lead || "";
+  $("day").value = d.day || "";
+  $("runDefault").value = d.runDefault || "";
+  const calls = (d.calls || []).slice().sort((a,b) => (+a.ord||0) - (+b.ord||0));
+  const tb = $("tbody");
+  tb.innerHTML = "";
+  const counts = { total: calls.length, done:0, parts:0, hold:0, issue:0, open:0 };
+  for (const c of calls) {
+    if (c.status === "Done") counts.done++;
+    else if (c.status === "Parts") counts.parts++;
+    else if (c.status === "Hold") counts.hold++;
+    else if (c.status === "Issue") counts.issue++;
+    else counts.open++;
+    const tr = document.createElement("tr");
+    if (c.status === "Done") tr.classList.add("done");
+    tr.innerHTML = `
+      <td>${esc(c.ord)}</td>
+      <td>${esc(c.product)}</td>
+      <td>${esc(c.customer)}</td>
+      <td>${esc(c.ready)}</td>
+      <td>${esc(c.fulfill)}</td>
+      <td>${esc(c.run)}</td>
+      <td><span class="badge s-${esc(c.status)}">${esc(c.status)}</span></td>
+      <td>${esc(c.paid)}</td>
+      <td>${esc(c.notes)}</td>
+      <td class="noprint">
+        <button data-edit="${c.id}">Edit</button>
+        <button data-del="${c.id}">Del</button>
+      </td>`;
+    tb.appendChild(tr);
+  }
+  $("stats").innerHTML = `
+    <div class="stat"><b>${counts.total}</b>calls</div>
+    <div class="stat"><b>${counts.open}</b>open</div>
+    <div class="stat"><b>${counts.parts}</b>parts</div>
+    <div class="stat"><b>${counts.hold}</b>hold</div>
+    <div class="stat"><b>${counts.issue}</b>issue</div>
+    <div class="stat"><b>${counts.done}</b>done</div>`;
+  tb.querySelectorAll("[data-edit]").forEach(btn => btn.onclick = () => startEdit(btn.dataset.edit));
+  tb.querySelectorAll("[data-del]").forEach(btn => btn.onclick = () => {
+    const d2 = load();
+    d2.calls = (d2.calls || []).filter(x => x.id !== btn.dataset.del);
+    save(d2); render();
+  });
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
+}
+
+function resetForm() {
+  editId = null;
+  $("editHint").textContent = "";
+  $("ord").value = ((load().calls || []).length + 1);
+  $("product").selectedIndex = 0;
+  $("customer").value = "";
+  $("ready").value = "";
+  $("fulfill").selectedIndex = 0;
+  $("run").value = $("runDefault").value || "";
+  $("status").value = "Queued";
+  $("paid").selectedIndex = 0;
+  $("notes").value = "";
+}
+
+function startEdit(id) {
+  const c = (load().calls || []).find(x => x.id === id);
+  if (!c) return;
+  editId = id;
+  $("editHint").textContent = "Editing call " + id;
+  $("ord").value = c.ord;
+  $("product").value = c.product;
+  $("customer").value = c.customer;
+  $("ready").value = c.ready;
+  $("fulfill").value = c.fulfill;
+  $("run").value = c.run;
+  $("status").value = c.status;
+  $("paid").value = c.paid;
+  $("notes").value = c.notes;
+}
+
+function saveMeta() {
+  const d = load();
+  d.station = $("station").value.trim();
+  d.lead = $("lead").value.trim();
+  d.day = $("day").value;
+  d.runDefault = $("runDefault").value.trim();
+  d.calls = d.calls || [];
+  save(d); render();
+}
+
+function saveCall() {
+  const d = load();
+  d.calls = d.calls || [];
+  const row = {
+    id: editId || uid(),
+    ord: +$("ord").value || 1,
+    product: $("product").value,
+    customer: $("customer").value.trim(),
+    ready: $("ready").value.trim(),
+    fulfill: $("fulfill").value,
+    run: $("run").value.trim() || d.runDefault || "",
+    status: $("status").value,
+    paid: $("paid").value,
+    notes: $("notes").value.trim(),
+  };
+  const i = d.calls.findIndex(x => x.id === row.id);
+  if (i >= 0) d.calls[i] = row; else d.calls.push(row);
+  save(d); resetForm(); render();
+}
+
+function demo() {
+  const today = new Date().toISOString().slice(0,10);
+  save({
+    station: "Van 1 · spring kit",
+    lead: "Mike",
+    day: today,
+    runDefault: "Tech A · Luis",
+    calls: [
+      {id:uid(), ord:1, product:"Spring / cable", customer:"72nd · Rivera", ready:"9–11", fulfill:"On truck", run:"Tech A · Luis", status:"Dispatched", paid:"Single · side door OK", notes:"Broken torsion · dog in yard"},
+      {id:uid(), ord:2, product:"Opener / remote", customer:"Green Bay Rd · Patel", ready:"11–1", fulfill:"On truck", run:"Tech A · Luis", status:"Queued", paid:"Double · gate code note", notes:"LiftMaster · remotes dead · gate 4411 (temp)"},
+      {id:uid(), ord:3, product:"Panel / section", customer:"Warehouse dock B", ready:"1–3", fulfill:"Order needed", run:"Tech B · Amy", status:"Parts", paid:"Commercial dock", notes:"Bottom section dent · measure photo done"},
+      {id:uid(), ord:4, product:"Tune-up", customer:"PP · Nguyen", ready:"3–5", fulfill:"N/A", run:"Tech B · Amy", status:"Queued", paid:"Single · side door OK", notes:"Annual lube · sensors ok last year"},
+      {id:uid(), ord:5, product:"Track / roller", customer:"Callback · Olson", ready:"ASAP", fulfill:"On truck", run:"Tech A · Luis", status:"Hold", paid:"Callback / redo", notes:"Noise after spring job · wait owner home"},
+    ]
+  });
+  resetForm(); render();
+}
+
+function exportCsv() {
+  const d = load();
+  const rows = [["ord","type","customer","window","parts","tech","status","access","notes"]];
+  for (const c of (d.calls||[]).slice().sort((a,b)=>(+a.ord||0)-(+b.ord||0))) {
+    rows.push([c.ord,c.product,c.customer,c.ready,c.fulfill,c.run,c.status,c.paid,c.notes].map(v => `"${String(v??"").replace(/"/g,'""')}"`));
+  }
+  const blob = new Blob([rows.map(r=>r.join(",")).join("\n")], {type:"text/csv"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `garage-door-day-${d.day || "export"}.csv`;
+  a.click();
+}
+
+$("btnSaveMeta").onclick = saveMeta;
+$("btnAdd").onclick = saveCall;
+$("btnResetForm").onclick = resetForm;
+$("btnDemo").onclick = demo;
+$("btnExport").onclick = exportCsv;
+$("btnClear").onclick = () => { if (confirm("Clear all local day data?")) { localStorage.removeItem(KEY); resetForm(); render(); } };
+
+if (!$("day").value) $("day").value = new Date().toISOString().slice(0,10);
+render();
+resetForm();
+</script>
+</body>
+</html>

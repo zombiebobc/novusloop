@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Leaf / fall cleanup day board — offline</title>
+<style>
+  :root { --bg:#12161a; --card:#1a2220; --ink:#eef6f1; --muted:#8fa098; --ok:#3dd68c; --bad:#ff6b6b; --line:#2c3a34; --accent:#6bcf8e; --hold:#e0b567; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  header, main, footer { max-width:1140px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.25rem; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:.9rem; margin-bottom:14px; }
+  .warn { background:#1a2a20; border:1px solid #3a6a4a; color:#cfe8d8; padding:10px 12px; border-radius:8px; margin:12px 0; font-size:.9rem; }
+  .grid { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); margin-bottom:12px; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:.8rem; color:var(--muted); }
+  input, select, textarea, button { font:inherit; border-radius:8px; border:1px solid var(--line); background:#0d1411; color:var(--ink); padding:8px 10px; }
+  textarea { min-height:56px; resize:vertical; }
+  button { cursor:pointer; background:#253a30; }
+  button.primary { background:var(--accent); color:#06140c; border-color:transparent; font-weight:600; }
+  button.danger { background:#4a1f1f; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin:10px 0; }
+  .stats { display:flex; gap:12px; flex-wrap:wrap; margin:8px 0 0; }
+  .stat { background:#0d1411; border:1px solid var(--line); border-radius:10px; padding:8px 12px; min-width:96px; }
+  .stat b { display:block; font-size:1.15rem; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .tiny { font-size:.8rem; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:.7rem; text-transform:uppercase; letter-spacing:.03em; }
+  .badge { font-size:.72rem; padding:2px 8px; border-radius:999px; border:1px solid var(--line); display:inline-block; }
+  .s-Queued { color:var(--muted); }
+  .s-EnRoute { color:var(--accent); border-color:#3a7a5a; }
+  .s-OnSite { color:var(--hold); border-color:#8a6a2a; }
+  .s-DumpRun { color:#9ec9ff; border-color:#3a5a8a; }
+  .s-Done { color:var(--ok); border-color:#2a6a4a; }
+  .s-Hold { color:#ff9f6b; border-color:#8a4a2a; }
+  .s-Callback { color:var(--bad); border-color:#8a3a3a; }
+  tr.done td { opacity:.72; }
+  @media print {
+    body { background:#fff; color:#000; }
+    button, .warn, .noprint { display:none !important; }
+    .card, input, select, textarea { border-color:#ccc; background:#fff; color:#000; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Leaf / fall cleanup day board</h1>
+  <p class="sub">Offline · local only · landscape / yard crews in leaf season. Not a route SaaS, dump-ticket portal, or payments tool.</p>
+  <div class="warn">Ops board only. Do <b>not</b> store card numbers or SSN. Gate codes temporary — wipe after the day. Not insurance, property damage claims, or “certified arborist” cosplay.</div>
+</header>
+<main>
+  <section class="card">
+    <div class="grid">
+      <label>Crew / truck<input id="crew" placeholder="Crew B · dump trailer"/></label>
+      <label>Lead<input id="lead" placeholder="Sam"/></label>
+      <label>Date<input id="day" type="date"/></label>
+      <label>Dump / yard tip site<input id="dump" placeholder="County yard · open til 4"/></label>
+    </div>
+    <div class="actions noprint">
+      <button class="primary" id="btnSaveMeta">Save day header</button>
+      <button id="btnDemo">Load demo day</button>
+      <button id="btnExport">Export CSV</button>
+      <button class="danger" id="btnClear">Clear all</button>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="card noprint">
+    <h2 style="margin:0 0 8px;font-size:1rem;">Add / edit stop</h2>
+    <div class="grid">
+      <label># stop<input id="ord" type="number" min="1" value="1"/></label>
+      <label>Job type
+        <select id="job">
+          <option>Leaf blow / bag</option>
+          <option>Leaf vacuum</option>
+          <option>Gutter + leaf combo</option>
+          <option>Brush / branch haul</option>
+          <option>Full fall cleanup</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <label>Customer (first)<input id="cust" placeholder="Pat"/></label>
+      <label>Phone<input id="phone" placeholder="262-555-0100"/></label>
+      <label>Area / street note<input id="area" placeholder="N side · oak heavy"/></label>
+      <label>Access / dogs / cars<input id="access" placeholder="Side gate · dog in back"/></label>
+      <label>Bags / loads est.<input id="loads" placeholder="12 bags · 1 trailer"/></label>
+      <label>Window<input id="window" placeholder="10–12 · before school pickup"/></label>
+      <label>Status
+        <select id="status">
+          <option>Queued</option>
+          <option>EnRoute</option>
+          <option>OnSite</option>
+          <option>DumpRun</option>
+          <option>Done</option>
+          <option>Hold</option>
+          <option>Callback</option>
+        </select>
+      </label>
+      <label>Price note (optional)<input id="price" placeholder="Quote OK · extras TBD"/></label>
+    </div>
+    <label>Notes<textarea id="notes" placeholder="Wet leaves · save paper bags for homeowner…"></textarea></label>
+    <div class="actions">
+      <button class="primary" id="btnAdd">Save stop</button>
+      <button id="btnResetForm">Reset form</button>
+    </div>
+    <p class="tiny">Edits: click a row. Data stays in this browser (localStorage) only.</p>
+  </section>
+
+  <section class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Job</th><th>Customer</th><th>Window</th><th>Loads</th><th>Status</th><th>Access</th><th>Notes</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </section>
+</main>
+<footer class="tiny">Novus Loop sample · not a product listing · local demo only</footer>
+<script>
+const KEY='nl-leaf-cleanup-v1';
+let editId=null;
+const $ = id => document.getElementById(id);
+function load(){ try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}} }
+function save(d){ localStorage.setItem(KEY, JSON.stringify(d)); }
+function uid(){ return 's'+Math.random().toString(36).slice(2,9); }
+function meta(){ return {crew:$('crew').value, lead:$('lead').value, day:$('day').value, dump:$('dump').value}; }
+function setMeta(m){ if(!m)return; $('crew').value=m.crew||''; $('lead').value=m.lead||''; $('day').value=m.day||''; $('dump').value=m.dump||''; }
+function stops(d){ return (d.stops||[]).slice().sort((a,b)=>(a.ord||0)-(b.ord||0)); }
+function render(){
+  const d=load(); setMeta(d.meta);
+  const list=stops(d);
+  const counts={}; list.forEach(s=>{counts[s.status]=(counts[s.status]||0)+1});
+  $('stats').innerHTML = ['Queued','EnRoute','OnSite','DumpRun','Done','Hold','Callback'].map(k=>`<div class="stat"><b>${counts[k]||0}</b>${k}</div>`).join('')
+    + `<div class="stat"><b>${list.length}</b>stops</div>`;
+  $('tbody').innerHTML = list.map(s=>`<tr class="${s.status==='Done'?'done':''}" data-id="${s.id}">
+    <td>${s.ord||''}</td><td>${esc(s.job)}</td><td>${esc(s.cust)}${s.phone?`<div class="tiny">${esc(s.phone)}</div>`:''}<div class="tiny">${esc(s.area||'')}</div></td>
+    <td>${esc(s.window||'')}</td><td>${esc(s.loads||'')}</td>
+    <td><span class="badge s-${s.status}">${s.status}</span></td>
+    <td>${esc(s.access||'')}</td>
+    <td>${esc(s.notes||'')}${s.price?`<div class="tiny">${esc(s.price)}</div>`:''}</td>
+  </tr>`).join('') || '<tr><td colspan="8" class="tiny">No stops yet — load demo or add one.</td></tr>';
+  document.querySelectorAll('#tbody tr[data-id]').forEach(tr=>tr.onclick=()=>fill(tr.dataset.id));
+}
+function esc(t){ return String(t||'').replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function fill(id){
+  const s=stops(load()).find(x=>x.id===id); if(!s)return; editId=id;
+  $('ord').value=s.ord||1; $('job').value=s.job||'Leaf blow / bag'; $('cust').value=s.cust||'';
+  $('phone').value=s.phone||''; $('area').value=s.area||''; $('access').value=s.access||'';
+  $('loads').value=s.loads||''; $('window').value=s.window||''; $('status').value=s.status||'Queued';
+  $('price').value=s.price||''; $('notes').value=s.notes||'';
+}
+function formStop(){
+  return { id: editId||uid(), ord:+$('ord').value||1, job:$('job').value, cust:$('cust').value.trim(),
+    phone:$('phone').value.trim(), area:$('area').value.trim(), access:$('access').value.trim(),
+    loads:$('loads').value.trim(), window:$('window').value.trim(), status:$('status').value,
+    price:$('price').value.trim(), notes:$('notes').value.trim() };
+}
+function resetForm(){ editId=null; $('ord').value=(stops(load()).length+1); $('cust').value=''; $('phone').value=''; $('area').value=''; $('access').value=''; $('loads').value=''; $('window').value=''; $('price').value=''; $('notes').value=''; $('status').value='Queued'; $('job').selectedIndex=0; }
+$('btnSaveMeta').onclick=()=>{ const d=load(); d.meta=meta(); save(d); render(); };
+$('btnAdd').onclick=()=>{
+  const d=load(); d.meta=meta(); d.stops=d.stops||[];
+  const s=formStop(); const i=d.stops.findIndex(x=>x.id===s.id);
+  if(i>=0) d.stops[i]=s; else d.stops.push(s);
+  save(d); resetForm(); render();
+};
+$('btnResetForm').onclick=resetForm;
+$('btnClear').onclick=()=>{ if(confirm('Clear all local leaf-day data?')){ localStorage.removeItem(KEY); editId=null; render(); } };
+$('btnExport').onclick=()=>{
+  const list=stops(load());
+  const head=['ord','job','cust','phone','area','access','loads','window','status','price','notes'];
+  const rows=[head.join(',')].concat(list.map(s=>head.map(h=>`"${String(s[h]||'').replace(/"/g,'""')}"`).join(',')));
+  const blob=new Blob([rows.join('\n')],{type:'text/csv'}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='leaf-cleanup-day.csv'; a.click();
+};
+$('btnDemo').onclick=()=>{
+  const today=new Date(); const iso=today.toISOString().slice(0,10);
+  save({ meta:{ crew:'Crew A · dump trailer', lead:'Sam', day:iso, dump:'Town yard · leaves only til 3:30' },
+    stops:[
+      {id:uid(),ord:1,job:'Leaf blow / bag',cust:'Pat',phone:'262-555-0142',area:'Oak Ct',access:'Side gate code 4-1-1 wipe EOD',loads:'14 bags',window:'8–10',status:'Done',price:'Quoted',notes:'Dry AM · homeowner kept mulch piles'},
+      {id:uid(),ord:2,job:'Full fall cleanup',cust:'Morgan',phone:'262-555-0199',area:'Birch Ln corner',access:'Dog out back til 11',loads:'1 trailer',window:'10–12',status:'OnSite',price:'Add gutter OK',notes:'Two large oaks · tarp driveway'},
+      {id:uid(),ord:3,job:'Leaf vacuum',cust:'Chris',phone:'',area:'HOA strip · Maple',access:'Park on street',loads:'hopper ¾',window:'1–3',status:'Queued',price:'HOA PO on file',notes:'No bags — vacuum only'},
+      {id:uid(),ord:4,job:'Brush / branch haul',cust:'Alex',phone:'262-555-0110',area:'After storm limb',access:'Drive clear',loads:'½ trailer',window:'After dump run',status:'Hold',price:'TBD dump fee',notes:'Wait dump weight ticket'},
+      {id:uid(),ord:5,job:'Gutter + leaf combo',cust:'Jamie',phone:'262-555-0177',area:'2-story · north',access:'Ladder OK west',loads:'8 bags + gutter',window:'3–5',status:'Queued',price:'Quoted combo',notes:''}
+    ]});
+  editId=null; render();
+};
+if(!$('day').value){ const t=new Date(); $('day').value=t.toISOString().slice(0,10); }
+render();
+</script>
+</body>
+</html>

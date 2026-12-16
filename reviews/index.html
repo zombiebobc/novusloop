@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Review &amp; no-show rescue — Novus Loop | Kenosha area</title>
+  <meta name="description" content="One fixed-scope setup for local salons, barbers, and boutique gyms in SE Wisconsin: Google reviews and appointment no-show follow-ups that mostly run without you babysitting them. Evenings-friendly. $800–$1,500." />
+  <meta name="theme-color" content="#0c1222" />
+  <meta property="og:title" content="Review &amp; no-show rescue — Novus Loop" />
+  <meta property="og:description" content="Local SE Wisconsin: one workflow for reviews + no-shows. Fixed quote $800–$1,500. Evenings &amp; weekends." />
+  <meta property="og:url" content="https://novusloop.com/reviews/" />
+  <meta property="og:type" content="website" />
+  <link rel="canonical" href="https://novusloop.com/reviews/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c1222;
+      --bg2: #121a2b;
+      --card: #151e32;
+      --text: #eef3fb;
+      --muted: #9aabbf;
+      --accent: #6eb6ff;
+      --accent2: #3d8bfd;
+      --line: #243049;
+      --ok: #5dcea0;
+      --warn: #e6c07b;
+      --radius: 14px;
+      --max: 720px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "DM Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 16px;
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(900px 480px at 10% -10%, rgba(110,182,255,.16), transparent 55%),
+        radial-gradient(700px 400px at 100% 0%, rgba(93,206,160,.08), transparent 50%);
+    }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: #9fd0ff; }
+    .wrap { position: relative; z-index: 1; max-width: var(--max); margin: 0 auto; padding: 0 1.25rem; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; flex-wrap: wrap;
+      padding: 1.15rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { font-weight: 700; letter-spacing: .02em; font-size: 1.05rem; text-decoration: none; color: var(--text); }
+    .brand span { color: var(--muted); font-weight: 500; font-size: .85rem; margin-left: .35rem; }
+    nav { display: flex; gap: .35rem .9rem; flex-wrap: wrap; align-items: center; }
+    nav a { color: var(--muted); text-decoration: none; font-size: .95rem; }
+    nav a:hover { color: var(--text); }
+    .hero { padding: 2.4rem 0 1.5rem; }
+    h1 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(2.15rem, 6vw, 2.85rem);
+      line-height: 1.12;
+      margin: 0 0 .85rem;
+      letter-spacing: -0.02em;
+    }
+    .lede { color: var(--muted); font-size: 1.08rem; max-width: 38rem; margin: 0 0 1.35rem; }
+    .row { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: .72rem 1.15rem; border-radius: 999px;
+      font-weight: 650; font-size: .95rem; text-decoration: none;
+      border: 1px solid transparent;
+    }
+    .btn-primary { background: linear-gradient(180deg, var(--accent), var(--accent2)); color: #061018; }
+    .btn-primary:hover { filter: brightness(1.06); color: #061018; }
+    .btn-ghost { background: transparent; color: var(--text); border-color: var(--line); }
+    .btn-ghost:hover { border-color: var(--muted); color: var(--text); }
+    .meta { color: var(--muted); font-size: .9rem; margin-top: .9rem; }
+    .grid { display: grid; gap: .9rem; margin: 1.75rem 0 2rem; }
+    @media (min-width: 640px) { .grid.two { grid-template-columns: 1fr 1fr; } }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.03), transparent 40%), var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.2rem;
+    }
+    .card h2 { margin: 0 0 .35rem; font-size: 1.05rem; font-weight: 650; }
+    .card p { margin: .35rem 0; color: var(--muted); font-size: .95rem; }
+    .card .price { color: var(--text); font-weight: 650; margin: .65rem 0 .35rem; font-size: 1rem; }
+    .tag {
+      display: inline-block; font-size: .72rem; font-weight: 650; letter-spacing: .04em;
+      text-transform: uppercase; color: var(--ok); border: 1px solid rgba(93,206,160,.35);
+      background: rgba(93,206,160,.08); padding: .18rem .45rem; border-radius: 999px; margin-bottom: .55rem;
+    }
+    .tag.alt { color: var(--accent); border-color: rgba(110,182,255,.35); background: rgba(110,182,255,.08); }
+    .tag.warn { color: var(--warn); border-color: rgba(230,192,123,.4); background: rgba(230,192,123,.08); }
+    ul.clean { margin: .5rem 0 0; padding-left: 1.1rem; color: var(--muted); }
+    ul.clean li { margin: .35rem 0; }
+    .section-title {
+      font-size: .8rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--muted); margin: 2rem 0 .75rem;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 1.4rem 0 2.6rem;
+      color: var(--muted); font-size: .92rem;
+    }
+    footer strong { color: var(--text); font-weight: 650; }
+    .note {
+      font-size: .88rem; color: var(--muted);
+      border-left: 3px solid var(--line); padding-left: .75rem; margin: 1rem 0 0;
+    }
+    .cta-box { margin: 2rem 0 1rem; }
+    .cta-box h2 { margin: 0 0 .5rem; font-size: 1.15rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Novus Loop <span>Kenosha area</span></a>
+      <nav>
+        <a href="#fit">Who it’s for</a>
+        <a href="#includes">What’s included</a>
+        <a href="#how">How it works</a>
+        <a href="mailto:bob@novusloop.com?subject=Review%20%26%20no-show%20rescue">Contact</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="tag">SE Wisconsin · evenings &amp; weekends</div>
+        <h1>One workflow for Google reviews and appointment no-shows.</h1>
+        <p class="lede">
+          I’m Bob in Pleasant Prairie / Kenosha. I set up <strong style="color:var(--text);font-weight:650">one</strong> review-request + no-show follow-up system for independent salons, barbershops, and boutique gyms — so it mostly runs without you living in ChatGPT or sticky notes. Fixed scope. Fixed price. You own what I leave you.
+        </p>
+        <div class="row">
+          <a class="btn btn-primary" href="mailto:bob@novusloop.com?subject=Review%20%26%20no-show%20rescue&amp;body=Hi%20Bob%2C%0A%0ABusiness%20name%3A%0AType%20(salon%20%2F%20barber%20%2F%20gym)%3A%0ACity%3A%0ABiggest%20pain%20(reviews%20or%20no-shows)%3A%0A%0A">Email to start a short scope note</a>
+          <a class="btn btn-ghost" href="#includes">See what’s included</a>
+        </div>
+        <p class="meta">Typical project: <strong style="color:var(--text)">$800–$1,500</strong> · Zoom or local coffee · not a monthly retainer</p>
+      </section>
+
+      <p class="section-title" id="fit">Good fit / not a fit</p>
+      <div class="grid two">
+        <article class="card">
+          <div class="tag">Good fit</div>
+          <h2>Owner-run shops nearby</h2>
+          <ul class="clean">
+            <li>Independent salon, barbershop, or boutique gym in Kenosha County, Pleasant Prairie, Racine, or south Milwaukee metro</li>
+            <li>You care about Google reviews and empty chairs from no-shows</li>
+            <li>Evenings / weekends for a short Zoom or coffee work for you</li>
+            <li>You’re okay with a simple stack (email/texts + Google), not a full agency rebuild</li>
+          </ul>
+        </article>
+        <article class="card">
+          <div class="tag warn">Not a fit</div>
+          <h2>Skip if this is you</h2>
+          <ul class="clean">
+            <li>Already deep in Jobber, Housecall Pro, Podium, Vagaro, or Mindbody and happy with their review/no-show tools</li>
+            <li>Need daytime-only BNI / chamber salesman motion</li>
+            <li>Want 24/7 marketing retainer or a full website/SEO rebuild</li>
+            <li>Looking for a $50 Fiverr “prompt pack” instead of a done setup</li>
+          </ul>
+        </article>
+      </div>
+
+      <p class="section-title" id="includes">What’s included</p>
+      <article class="card">
+        <h2>One Workflow Rescue — reviews &amp; no-shows</h2>
+        <p class="price">$800–$1,500 fixed after a short scope note</p>
+        <ul class="clean">
+          <li>Pick the one weekly pain that hurts most (review asks, appointment reminders, or no-show follow-up texts)</li>
+          <li>Set it up so it mostly runs without you babysitting AI chat windows</li>
+          <li>Leave a 1-page how-to you can hand to staff</li>
+          <li>Optional 30-min Zoom train after delivery</li>
+        </ul>
+        <p class="note">This is a project, not software you rent from me. You keep the accounts, templates, and process.</p>
+      </article>
+
+      <p class="section-title" id="how">How it works</p>
+      <article class="card">
+        <ul class="clean">
+          <li>Email me what you’re dealing with (or ~15-min evening Zoom)</li>
+          <li>I send a short written scope + fixed price</li>
+          <li>Deposit → I build and hand off in days, not months</li>
+          <li>Optional train → you’re done unless you want another workflow later</li>
+        </ul>
+      </article>
+
+      <article class="card cta-box" id="contact">
+        <h2>Ready to talk?</h2>
+        <p>Tell me your business type, city, and whether reviews or no-shows hurt more. I’ll reply with a clear yes/no fit and a fixed quote if it’s a match.</p>
+        <div class="row" style="margin-top:.85rem">
+          <a class="btn btn-primary" href="mailto:bob@novusloop.com?subject=Review%20%26%20no-show%20rescue&amp;body=Hi%20Bob%2C%0A%0ABusiness%20name%3A%0AType%20(salon%20%2F%20barber%20%2F%20gym)%3A%0ACity%3A%0ABiggest%20pain%20(reviews%20or%20no-shows)%3A%0A%0A">Email bob@novusloop.com</a>
+          <a class="btn btn-ghost" href="/">Back to Novus Loop</a>
+        </div>
+        <p class="meta">Pleasant Prairie / Kenosha, WI · evenings &amp; weekends</p>
+      </article>
+    </main>
+
+    <footer>
+      <strong>Bob — Novus Loop</strong><br />
+      <a href="mailto:bob@novusloop.com">bob@novusloop.com</a><br />
+      Pleasant Prairie / Kenosha, WI · <a href="/">novusloop.com</a>
+    </footer>
+  </div>
+</body>
+</html>
