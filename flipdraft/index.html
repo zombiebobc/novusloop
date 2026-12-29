@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FlipDraft: crosslist reseller listings faster</title>
+  <meta name="description" content="Capture eBay, Mercari, and Poshmark listings and fill drafts on other marketplaces. You review and publish every draft yourself." />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" type="image/png" sizes="128x128" href="img/icon128.png" />
+  <link rel="apple-touch-icon" href="img/icon128.png" />
+  <meta property="og:title" content="FlipDraft: crosslist reseller listings faster" />
+  <meta property="og:description" content="Capture eBay, Mercari, and Poshmark listings and fill drafts on other marketplaces. You review and publish every draft yourself." />
+  <meta property="og:image" content="https://novusloop.com/flipdraft/img/tutorial-01-capture.webp" />
+  <meta property="og:url" content="https://novusloop.com/flipdraft/" />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --section: #f7f8fa;
+      --line: #e5e7eb;
+      --ink: #111827;
+      --muted: #4b5563;
+      --accent: #2563eb;
+      --max: 720px;
+      --wide: 880px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      font-size: 16px;
+    }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { text-decoration-thickness: 2px; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 1.25rem; }
+    .wrap-wide { max-width: var(--wide); margin: 0 auto; padding: 0 1.25rem; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 650;
+      font-size: 1.05rem;
+    }
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      display: block;
+    }
+    .home-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .92rem;
+    }
+    .home-link:hover { color: var(--ink); }
+    .hero {
+      padding: 2.4rem 0 2.1rem;
+    }
+    .hero-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .65rem;
+      margin: 0 0 1.1rem;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+    .hero-brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      display: block;
+    }
+    h1 {
+      margin: 0 0 .75rem;
+      font-size: clamp(1.65rem, 4.5vw, 2.15rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+    }
+    .lede {
+      margin: 0 0 1.35rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 38rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: .7rem 1.15rem;
+      border-radius: 8px;
+      font-weight: 650;
+      font-size: .95rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: #1d4ed8;
+      color: #ffffff;
+      text-decoration: none;
+    }
+    .trial {
+      margin: .85rem 0 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .section {
+      padding: 2.1rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .section.soft {
+      background: var(--section);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      margin: 0;
+    }
+    .section h2 {
+      margin: 0 0 1.15rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .step {
+      display: grid;
+      gap: 1rem;
+      margin: 0 0 1.75rem;
+      padding-bottom: 1.75rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .step:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    @media (min-width: 720px) {
+      .step {
+        grid-template-columns: 1fr;
+      }
+    }
+    .step-label {
+      display: inline-block;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 .4rem;
+    }
+    .step h3 {
+      margin: 0 0 .45rem;
+      font-size: 1.05rem;
+      font-weight: 650;
+    }
+    .step p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .97rem;
+    }
+    .shot {
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      vertical-align: middle;
+    }
+    .copy p {
+      margin: 0 0 .75rem;
+      color: var(--muted);
+    }
+    .copy p:last-child { margin-bottom: 0; }
+    .price-line {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 .5rem;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 1.5rem 0 2.4rem;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    footer p { margin: 0 0 .55rem; }
+    footer p:last-child { margin-bottom: 0; }
+    .disclaimer {
+      margin-top: .9rem;
+      font-size: .85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/flipdraft/">
+        <img src="img/icon128.png" width="32" height="32" alt="FlipDraft icon" />
+        FlipDraft
+      </a>
+      <a class="home-link" href="/">Novus Loop home</a>
+    </header>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-brand">
+          <img src="img/icon128.png" width="40" height="40" alt="" />
+          FlipDraft
+        </div>
+        <h1>Crosslist your listings without retyping them</h1>
+        <p class="lede">Capture eBay, Mercari, and Poshmark listings and fill drafts on other marketplaces. You review and publish every draft yourself.</p>
+        <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/flipdraft/bfhdbekpppefjkeigmjbacagmebkaghp">Add to Chrome</a>
+        <p class="trial">7-day free trial, then $9.99/month. No card needed to start the trial.</p>
+      </div>
+    </section>
+
+    <section class="section soft" id="how">
+      <div class="wrap-wide">
+        <h2>How it works</h2>
+
+        <article class="step">
+          <div>
+            <span class="step-label">Step 1</span>
+            <h3>Capture a listing</h3>
+            <p>Open a listing on eBay, Mercari, or Poshmark and click Capture listing to save its details and photos.</p>
+          </div>
+          <figure class="shot">
+            <img
+              src="img/tutorial-01-capture.webp"
+              width="1280"
+              height="800"
+              alt="FlipDraft Capture listing button next to a Poshmark listing for a vintage Nike windbreaker"
+            />
+          </figure>
+        </article>
+
+        <article class="step">
+          <div>
+            <span class="step-label">Step 2</span>
+            <h3>Review your draft</h3>
+            <p>Review your saved draft in FlipDraft. Edit any field, use Copy fields, or click Download Photos.</p>
+          </div>
+          <figure class="shot">
+            <img
+              src="img/tutorial-02-library.webp"
+              width="1280"
+              height="800"
+              alt="FlipDraft draft library with edit fields, Copy fields, and Download Photos actions"
+            />
+          </figure>
+        </article>
+
+        <article class="step">
+          <div>
+            <span class="step-label">Step 3</span>
+            <h3>Fill a new draft</h3>
+            <p>Open the Create Listing page on eBay, Mercari, Poshmark, or Facebook Marketplace, select your draft, and click Fill draft.</p>
+          </div>
+          <figure class="shot">
+            <img
+              src="img/tutorial-03-fill.webp"
+              width="1280"
+              height="800"
+              alt="FlipDraft Fill draft button on a marketplace create listing page"
+            />
+          </figure>
+        </article>
+
+        <article class="step">
+          <div>
+            <span class="step-label">Step 4</span>
+            <h3>Review and publish yourself</h3>
+            <p>Check the review banner to see what filled and what still needs you, then publish the listing yourself.</p>
+          </div>
+          <figure class="shot">
+            <img
+              src="img/tutorial-04-review-publish.webp"
+              width="1280"
+              height="800"
+              alt="FlipDraft review banner showing filled fields before the seller publishes"
+            />
+          </figure>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="control">
+      <div class="wrap">
+        <h2>You stay in control</h2>
+        <div class="copy">
+          <p>FlipDraft never clicks submit and never publishes a listing. Drafts stay in your browser; FlipDraft has no server of its own and does not send your drafts to the developer.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section soft" id="pricing">
+      <div class="wrap">
+        <h2>Pricing</h2>
+        <p class="price-line">Free 7-day trial, then $9.99 per month.</p>
+        <div class="copy">
+          <p>Cancel anytime through Manage billing in the extension.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="wrap">
+    <footer>
+      <p>
+        <a href="https://flipdraft-privacy.apps.grok.bot">Privacy policy</a>
+        ·
+        <a href="mailto:bobc@mail.grokbot.com">bobc@mail.grokbot.com</a>
+      </p>
+      <p class="disclaimer">FlipDraft is an independent tool and is not affiliated with eBay, Mercari, Poshmark, or Facebook.</p>
+      <p><a class="home-link" href="/">Novus Loop home</a></p>
+    </footer>
+  </div>
+</body>
+</html>
